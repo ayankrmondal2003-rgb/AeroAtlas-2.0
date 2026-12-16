@@ -697,7 +697,8 @@ export class Hud {
         <tr><td>Globe colour</td><td>LRO · LROC Wide Angle Camera</td><td>CGI Moon Kit colour map, 16k source shown at up to 8k (NASA's Scientific Visualization Studio; ASU LROC WAC Hapke-normalised mosaic). Optimised for appearance, not science</td></tr>
         <tr><td>Globe relief, topography, elevation readout</td><td>LRO · LOLA</td><td>CGI Moon Kit ldem_64, 64 px/deg ≈ 0.5 km (NASA's Scientific Visualization Studio)</td></tr>
         <tr><td>Explorable south-pole regions: terrain, slope, surface walk, route planner</td><td>LRO · LOLA</td><td>5 m/px site DEMs Site01, 04, 06, 11 (NASA GSFC PGDA product 78; Barker et al.)</td></tr>
-        <tr><td>Shaded relief at the sites</td><td>Computed</td><td>Lit from the LOLA DEM; no imagery. Sun limited to the real polar range unless "survey light" is on</td></tr></table>
+        <tr><td>Photographs at the sites</td><td>LRO · LROC Narrow Angle Camera</td><td>Controlled 1 m/px south pole average mosaic NAC_POLE_SOUTH_CM_AVG, shown at about 2 m/px (NASA PDS; NASA/GSFC/Arizona State University; Archinal et al. 2023). Average of many frames, contrast stretched for display</td></tr>
+        <tr><td>Shaded relief at the sites (key 4)</td><td>Computed</td><td>Lit from the LOLA DEM with ambient occlusion; not imagery. Sun limited to the real polar range unless "survey light" is on</td></tr></table>
       <h3>STOP PHOTOS</h3>
       <table><tr><th>STOP</th><th>CAMERA</th><th>IMAGE</th></tr>
         <tr><td>Octavia E. Butler Landing</td><td>Perseverance Navcam</td><td>Sol 16 raw image, NASA/JPL-Caltech</td></tr>

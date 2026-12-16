@@ -24,16 +24,24 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 export const MOON_LAYERS = [
   { id: 'visible', key: '1', name: 'Shaded relief', src: 'Lit from the LOLA 5 m DEM, with ambient occlusion · not imagery' },
+  { id: 'relief', key: '4', name: 'Shaded relief instead of photo', src: 'Lit from the LOLA 5 m DEM, with ambient occlusion · not imagery', photoOnly: true },
   { id: 'elev', key: '2', name: 'Elevation', src: 'LOLA DEM, 5 m/px (1737.4 km sphere)' },
   { id: 'slope', key: '3', name: 'Slope hazard', src: 'Derived from the LOLA DEM' },
   { id: 'contour', key: '5', name: 'Contours', src: 'from DEM' },
   { id: 'holo', key: '6', name: 'Holo mode', src: 'display style' },
-  { id: 'imagery', name: 'Imagery', src: 'Not in this build (no LROC mosaic installed)', locked: true },
   { id: 'illum', name: 'Illumination / permanent shadow', src: 'Not in this build', locked: true },
 ];
 
 /** Short label for a site, e.g. "Shackleton rim". */
 const shortName = (name) => String(name).replace(/\s*\(.*\)\s*$/, '');
+
+/** The layer list for a site: with an LROC photo, layer 1 is the photograph. */
+export function moonLayers(manifest) {
+  const ph = manifest?.detail?.photo;
+  return MOON_LAYERS.filter((l) => !l.photoOnly || ph).map((l) => (l.id === 'visible' && ph
+    ? { ...l, name: 'LROC photo', src: `LRO NAC average mosaic · ${ph.cellSizeM.toFixed(1)} m/px · real photograph` }
+    : l));
+}
 
 export class MoonWorld {
   constructor(app) {
@@ -108,12 +116,16 @@ export class MoonWorld {
       t.anisotropy = Math.min(8, maxAniso);
       return t;
     };
-    const [heights, normal, slope, albedo] = await Promise.all([
+    const ph = manifest.detail.photo;
+    const phFile = ph && (this.app.tier.name === 'high' ? ph.files.hi : ph.files['4k']);
+    const [heights, normal, slope, albedo, photo] = await Promise.all([
       heightPNG(url(dir + manifest.heightmap)),
       loader.loadAsync(url(dir + manifest.detail.normal)).then(prep),
       loader.loadAsync(url(dir + manifest.detail.slope)).then(prep),
       // regolith grey x ambient occlusion from the same DEM (older builds: flat grey)
       manifest.detail.albedo ? loader.loadAsync(url(dir + manifest.detail.albedo)).then((t) => { prep(t); t.colorSpace = THREE.SRGBColorSpace; return t; }) : null,
+      // real LROC NAC photograph cut on the same projected bounds (scripts/build_moon_photos.py)
+      phFile ? loader.loadAsync(url(dir + phFile)).then((t) => { prep(t); t.colorSpace = THREE.SRGBColorSpace; return t; }).catch((e) => { console.warn('LROC photo failed to load', e); return null; }) : null,
     ]);
     if (heights.length !== manifest.width * manifest.height) throw Error('heightmap size does not match manifest');
     const b = manifest.bounds, el = manifest.elevation;
@@ -133,7 +145,7 @@ export class MoonWorld {
     const sizeKm = meta.sizeM[0] / 1000;
     const tier = this.app.tier;
     const view = new TerrainView(this.app, {
-      id: 'moon', meta, heights, tex: { visible: albedo || this.greyTex, normal, slope, thermal: this.blackTex }, pois: [],
+      id: 'moon', meta, heights, tex: { visible: photo || albedo || this.greyTex, normal, slope, thermal: this.blackTex }, pois: [],
       exag: 1.5, contour: [20, 100], gridKm: 1, dist: [0.12, sizeKm * 2.4], strata: 120,
       overview: { dist: sizeKm * 1.45, el: 0.8, az: 0.35 },
       lat0: this.site.lat, lon0: this.site.lon, slopeLim: [10, 20, 30],
@@ -141,6 +153,9 @@ export class MoonWorld {
       radiusKm: R_MOON_KM, skyCol: [0.30, 0.31, 0.34], fogCol: [0, 0, 0], fogK: 0, grey: true,
       sunDir: () => this.sunDir(), coordAt: (x, z) => this.coordAt(x, z),
     });
+    view.photoTex = photo;
+    view.reliefTex = albedo || this.greyTex;
+    if (!photo) this.site.manifest = { ...manifest, detail: { ...manifest.detail, photo: undefined } };
     view.build();
     view.loadSlopeData();
     view.camera.aspect = this.app.w / this.app.h;
@@ -161,7 +176,7 @@ export class MoonWorld {
     v.shadowRT.dispose();
     v.bakeMat.uniforms.tHeight.value.dispose();
     v.cfg.tex.normal.dispose();
-    if (v.cfg.tex.visible !== this.greyTex) v.cfg.tex.visible.dispose();
+    for (const t of new Set([v.photoTex, v.reliefTex, v.cfg.tex.visible])) if (t && t !== this.greyTex) t.dispose();
     v.cfg.tex.slope.dispose();
     for (const m of [v.routeMat, v.routeGlowMat, v.routeFlowMat, v.directMat, v.lostMat]) m?.dispose();
     this.app.labels.clear('moon');
@@ -471,7 +486,8 @@ export class MoonWorld {
     if (k === 'f') { this.enterWalk(); return true; }
     if (k === ' ') { const p = this.planner; p.sim ? p.stopSim() : p.startSim(); return true; }
     if (k === 'escape' && this.planner.addMode) { this.planner.addMode = false; this.planner.render(); return true; }
-    if (k === '4' || k === '7') return true; // no thermal or rover-traverse layer on the Moon
+    if (k === '4') { if (this.view?.photoTex) this.togglePhoto(); return true; } // photo <-> shaded relief
+    if (k === '7') return true; // no rover-traverse layer on the Moon
     return false;
   }
 
@@ -702,15 +718,16 @@ export class MoonWorld {
   renderRight() {
     const v = this.view, m = this.site.manifest;
     const maxEl = this.maxSunEl();
-    const rows = MOON_LAYERS.map((l) => `
-      <div class="layer ${l.locked ? 'locked' : ''} ${v.layers[l.id] ? 'on' : ''}" data-mlayer="${l.id}">
+    const on = (id) => (id === 'relief' ? !!v.photoTex && v.uniforms.tVis.value !== v.photoTex : v.layers[id]);
+    const rows = moonLayers(m).map((l) => `
+      <div class="layer ${l.locked ? 'locked' : ''} ${on(l.id) ? 'on' : ''}" data-mlayer="${l.id}">
         <span class="box"></span>
         <span><div class="nm">${l.name}</div><div class="src">${l.src}</div></span>
         <span class="key">${l.locked ? '—' : l.key}</span>
       </div>`).join('');
     this.app.hud.right.innerHTML = `
       <div class="sec">
-        <div class="sec-h">Data layers <span class="tag">LOLA 5 M</span></div>
+        <div class="sec-h">Data layers <span class="tag">${m.detail.photo ? 'LROC NAC + LOLA 5 M' : 'LOLA 5 M'}</span></div>
         ${rows}
         <div id="mn-legend"></div>
       </div>
@@ -732,13 +749,18 @@ export class MoonWorld {
           <span class="k">Product</span><span class="v">${esc(m.source.productId)}</span>
           <span class="k">Credit</span><span class="v">${esc(m.source.attribution)}</span>
           <span class="k">Cells</span><span class="v">${(+m.nativeCellSizeM).toFixed(0)} m native · ${m.cellSizeM.toFixed(1)} m mesh · ${m.detail.cellSizeM.toFixed(1)} m shading</span>
+          ${m.detail.photo ? `<span class="k">Photo</span><span class="v">${esc(m.detail.photo.product)} · ${m.detail.photo.cellSizeM.toFixed(1)} m/px shown</span>
+          <span class="k">Photo credit</span><span class="v">${esc(m.detail.photo.credit)}</span>` : ''}
         </div>
-        <div class="assump">Grey shading is computed from the elevation model; it is not a photograph. Sun height is limited by latitude: here it can never rise more than about ${maxEl.toFixed(1)}° above a flat horizon. Grid azimuth 0° points toward longitude 0° (the Earth-facing side).</div>
+        <div class="assump">${m.detail.photo
+          ? 'The ground colour is a real LROC photograph: an average of many NAC frames taken under different sun angles, so most shadows are filled in; ground that never sees the Sun stays black. Contrast is stretched for display. The app still lights the 3D shape with the sun you set below.'
+          : 'Grey shading is computed from the elevation model; it is not a photograph.'} Sun height is limited by latitude: here it can never rise more than about ${maxEl.toFixed(1)}° above a flat horizon. Grid azimuth 0° points toward longitude 0° (the Earth-facing side).</div>
       </div>`;
     this.app.hud.right.querySelectorAll('[data-mlayer]').forEach((d) => {
       d.onclick = () => {
-        const L = MOON_LAYERS.find((x) => x.id === d.dataset.mlayer);
+        const L = moonLayers(m).find((x) => x.id === d.dataset.mlayer);
         if (L.locked) { this.app.hud.toast(`${L.name.toUpperCase()} · ${L.src.toUpperCase()}`); return; }
+        if (L.id === 'relief') { this.togglePhoto(); return; }
         this.app.toggleTerrainLayer(L.id);
       };
     });
@@ -753,6 +775,17 @@ export class MoonWorld {
     $('mn-reset').onclick = () => { this.app.hud.closeSheet(); v.flyTo(v.overview(), 1.6); };
     this.sunInfo();
     this.legend();
+  }
+
+  /** Swap the ground between the LROC photograph and the DEM-shaded relief. */
+  togglePhoto() {
+    const v = this.view;
+    if (!v?.photoTex) return;
+    const u = v.uniforms.tVis;
+    u.value = u.value === v.photoTex ? v.reliefTex : v.photoTex;
+    this.app.hud.toast(u.value === v.photoTex ? 'LROC PHOTO' : 'SHADED RELIEF FROM LOLA DEM · NOT IMAGERY');
+    this.app.sound.click();
+    this.renderRight();
   }
 
   sunInfo() {

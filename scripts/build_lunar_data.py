@@ -225,6 +225,12 @@ def main():
         "files": files,
         "builtAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
+    # keep LROC photos added by scripts/build_moon_photos.py: they are cut on the same bounds
+    old = os.path.join(d, "terrain.json")
+    if detail_meta is not None and os.path.exists(old):
+        prev = (json.load(open(old)).get("detail") or {}).get("photo")
+        if prev and all(os.path.exists(os.path.join(d, f)) for f in prev["files"].values()):
+            detail_meta["photo"] = prev
     with open(os.path.join(d, "terrain.json"), "w") as f:
         json.dump(manifest, f, indent=1)
 

@@ -50,6 +50,21 @@ test('installed LOLA sites: real source, valid manifest, coordinates match raste
   }
 });
 
+test('LROC site photos: real NASA source, credited, cut on the site grid', { skip: !installed.length && 'no lunar sites built' }, () => {
+  for (const r of installed) {
+    const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'data', r.manifest), 'utf8'));
+    const ph = m.detail?.photo;
+    if (!ph) continue; // photos are optional (scripts/build_moon_photos.py)
+    assert.match(ph.source, /^https:\/\/pds\.mcp\.nasa\.gov\/.*NAC_POLE_SOUTH_CM_AVG\//, `${r.id} PDS source`);
+    assert.match(ph.credit, /Arizona State University/);
+    assert.match(ph.note, /photograph/);
+    assert.ok(ph.tiles.length >= 1 && ph.coverage > 0.9, `${r.id} coverage ${ph.coverage}`);
+    const span = m.bounds.x1 - m.bounds.x0;
+    assert.ok(Math.abs(ph.cellSizeM * ph.px - span) < ph.cellSizeM * 2, `${r.id} photo spans the site bounds`);
+    for (const f of Object.values(ph.files)) assert.ok(fs.existsSync(path.join(MOON_DIR, m.regionId, f)), `${r.id}/${f}`);
+  }
+});
+
 const globePath = path.join(MOON_DIR, 'globe', 'globe.json');
 test('lunar globe: NASA sources, orientation and polar cap', { skip: !fs.existsSync(globePath) && 'globe not built' }, () => {
   const g = JSON.parse(fs.readFileSync(globePath, 'utf8'));

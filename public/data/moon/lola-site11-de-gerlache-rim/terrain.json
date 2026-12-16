@@ -53,7 +53,29 @@
   "normal": "normal.jpg",
   "slope": "slope.png",
   "albedo": "albedo.jpg",
-  "albedoNote": "uniform regolith grey x ambient occlusion computed from the LOLA DEM; not imagery"
+  "albedoNote": "uniform regolith grey x ambient occlusion computed from the LOLA DEM; not imagery",
+  "photo": {
+   "files": {
+    "hi": "photo_hi.jpg",
+    "4k": "photo_4k.jpg"
+   },
+   "px": 8000,
+   "cellSizeM": 2.0,
+   "sourceCellSizeM": 2.0,
+   "coverage": 1.0,
+   "product": "LROC NAC NAC_POLE_SOUTH_CM_AVG (controlled 1 m/px south pole average mosaic), read at 2 m/px",
+   "tiles": [
+    "P878S2925",
+    "P892S3150"
+   ],
+   "source": "https://pds.mcp.nasa.gov/data/store/img/lunar_reconnaissance_orbiter/pds4/lroc/lro-l-lroc-5-rdr/LROLRC_2001/EXTRAS/BROWSE/NAC_POLE/NAC_POLE_SOUTH_CM_AVG/",
+   "credit": "NASA/GSFC/Arizona State University (LROC); mosaic: Archinal et al. 2023, LPSC 54 #2333",
+   "stretch": [
+    2.0,
+    255.0
+   ],
+   "note": "real photograph (average of many NAC frames); contrast stretched for display, not calibrated reflectance"
+  }
  },
  "bounds": {
   "x0": -45000.0,

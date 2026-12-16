@@ -16,7 +16,9 @@
     "data:moon": "python scripts/build_lunar_data.py",
     "data:moon:sites": "python scripts/build_moon_sites.py --dir \"Moon dataset\"",
     "data:moon:globe": "python scripts/build_moon_globe.py --dir \"Moon global\"",
+    "data:moon:photos": "python scripts/build_moon_photos.py",
     "test:firebase": "firebase emulators:exec --only firestore --project demo-aeroatlas \"node --test scripts/test-firestore-rules.mjs\"",
+    "deploy": "vite build && wrangler pages deploy dist --project-name aero-atlas --branch main --commit-dirty=true",
     "firebase:deploy-rules": "firebase deploy --only firestore:rules,firestore:indexes",
     "firebase:seed": "node firebase/seed-demo.mjs",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-aeroatlas",
@@ -40,6 +42,7 @@
     "@firebase/rules-unit-testing": "^6.0.0",
     "firebase-admin": "^14.7.0",
     "firebase-tools": "^15.40.0",
-    "vite": "^8.3.1"
+    "vite": "^8.3.1",
+    "wrangler": "^4.175.0"
   }
 }

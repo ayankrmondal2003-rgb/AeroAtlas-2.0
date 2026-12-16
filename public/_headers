@@ -1,0 +1,23 @@
+# Cloudflare Pages response headers (copied into dist/ by vite build).
+# Hashed bundles never change: cache for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Maps, DEMs and photos are always requested with ?v=<hash of public/data> (src/core/assets.js),
+# so a new data build gets new URLs: safe to cache for a year.
+/data/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+
+/media/*
+  Cache-Control: public, max-age=604800
+
+# The page itself: always revalidate so a new deploy shows up on the next load.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

@@ -19,3 +19,10 @@ Moon dataset/
 Moon global/
 # Solar System Scope textures (CC BY 4.0); baked into public/data/solar/
 Solar textures/
+
+# built output: CI, Render and Cloudflare build it from source
+dist/
+# python bytecode from the data scripts
+__pycache__/
+# local Claude Code settings
+.claude/settings.local.json
