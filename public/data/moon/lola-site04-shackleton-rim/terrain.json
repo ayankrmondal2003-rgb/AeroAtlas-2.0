@@ -1,0 +1,96 @@
+{
+ "regionId": "lola-site04-shackleton-rim",
+ "name": "Shackleton rim (LOLA Site 04)",
+ "body": "moon",
+ "source": {
+  "url": "https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/Site04/Site04_final_adj_5mpp_surf.tif",
+  "productId": "LOLA 5 m/px south pole site DEM Site04 (PGDA product 78)",
+  "attribution": "NASA GSFC PGDA / LRO LOLA Science Team (Barker et al.)",
+  "file": "Site04_final_adj_5mpp_surf.tif",
+  "sha256": "38ff70dbdf2f066c2cfa94a646c3a59d653ce7f6b4528b15fc1b43ee397ce758"
+ },
+ "crs": "PROJCS[\"unnamed\",GEOGCS[\"unnamed ellipse\",DATUM[\"unknown\",SPHEROID[\"unnamed\",1737400,0]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Polar_Stereographic\"],PARAMETER[\"latitude_of_origin\",-90],PARAMETER[\"central_meridian\",0],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1],AXIS[\"Easting\",NORTH],AXIS[\"Northing\",NORTH]]",
+ "projection": {
+  "proj": "stere",
+  "lat_0": -90,
+  "lat_ts": -90,
+  "lon_0": 0,
+  "x_0": 0,
+  "y_0": 0,
+  "R": 1737400,
+  "units": "m",
+  "no_defs": true
+ },
+ "geo": {
+  "center": {
+   "lat": -89.76681145214992,
+   "lon": -171.86989764584402
+  },
+  "corners": [
+   {
+    "lat": -89.70137321528692,
+    "lon": -83.6598082540901
+   },
+   {
+    "lat": -89.76681145214992,
+    "lon": 81.86989764584403
+   },
+   {
+    "lat": -89.45412298061711,
+    "lon": 154.9831065219
+   },
+   {
+    "lat": -89.42312746886455,
+    "lon": -149.03624346792648
+   }
+  ],
+  "cornerOrder": "NW, NE, SE, SW (grid up = +y)"
+ },
+ "detail": {
+  "width": 3200,
+  "height": 3200,
+  "cellSizeM": 5.0,
+  "normal": "normal.jpg",
+  "slope": "slope.png",
+  "albedo": "albedo.jpg",
+  "albedoNote": "uniform regolith grey x ambient occlusion computed from the LOLA DEM; not imagery"
+ },
+ "bounds": {
+  "x0": -9000.0,
+  "y0": -15000.0,
+  "x1": 7000.0,
+  "y1": 1000.0,
+  "units": "m (projected)"
+ },
+ "center": {
+  "x": -1000.0,
+  "y": -7000.0
+ },
+ "nativeCellSizeM": 5.0,
+ "cellSizeM": 15.625,
+ "width": 1024,
+ "height": 1024,
+ "heightmap": "heightmap.png",
+ "slope": "slope.png",
+ "slopeScale": 0.25,
+ "shade": "shade.png",
+ "shadeNote": "Elevation-shaded relief computed from the DEM; not imagery",
+ "elevation": {
+  "offset": -2846.985107421875,
+  "scale": 0.07097240129825262,
+  "units": "m",
+  "verticalScaleApplied": 1.0,
+  "nodataValue": 65535,
+  "sourceNodata": null,
+  "min": -2846.985107421875,
+  "max": 1804.1202392578125
+ },
+ "files": {
+  "heightmap.png": "7873858612eb27a653de288d28048ba4a9f0b91d8cc8fdc3de8833028a88531c",
+  "slope.png": "a154cdce1f88a863d62ade5960413bfa00567a4adb1b3b797e5a89e07de3aad4",
+  "shade.png": "091eb05b15cc561e6b335e174563ef1e7272aa9e361c70cc7469f7b26a698279",
+  "normal.jpg": "b0beceb3ffb86c5a1fa9977d144d6f5e3bc4d6ea6cd9c1d01b68b14e23f123d0",
+  "albedo.jpg": "29cc323b079cf4824afea42876c22a821836dd6845c0996ac307d8c2ecc119f4"
+ },
+ "builtAt": "2026-12-16T17:50:54.207507+00:00"
+}

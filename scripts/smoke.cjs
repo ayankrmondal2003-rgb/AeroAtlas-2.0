@@ -10,7 +10,7 @@
 // Needs Playwright (global install, or `npm i -D playwright`). Uses software WebGL.
 const { chromium, devices } = require('playwright');
 
-const URL = process.env.URL || 'http://localhost:4173/?q=low';
+const URL = process.env.URL || 'http://localhost:4173/?q=low&start=mars';
 const DEVICE = process.env.DEVICE;
 
 (async () => {

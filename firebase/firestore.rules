@@ -1,0 +1,94 @@
+rules_version = '2';
+
+// AeroAtlas 2.0 workspace rules. The browser is never trusted: these rules are the authority.
+//  - Only members read a workspace and its missions; a guessed id from elsewhere is denied.
+//  - viewer: read only · member: create, edit/archive own · instructor/owner: edit/archive all.
+//  - Only owners manage membership, never their own row (no self-promotion, no self-removal).
+//  - Workspaces and subscriptions are written by the Admin SDK only (firebase/seed-demo.mjs).
+//  - createdBy / createdAt are immutable; revision must go up by exactly one (optimistic concurrency).
+//  - Saved-mission quota: each create must increment workspaces/{ws}/meta/usage in the same batch,
+//    and the counter may not pass the plan limit. Missions are archived, never deleted.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function memberPath(ws) { return /databases/$(database)/documents/workspaces/$(ws)/members/$(request.auth.uid); }
+    function usagePath(ws) { return /databases/$(database)/documents/workspaces/$(ws)/meta/usage; }
+    function isMember(ws) { return signedIn() && exists(memberPath(ws)); }
+    function role(ws) { return get(memberPath(ws)).data.role; }
+    function canCreate(ws) { return isMember(ws) && role(ws) in ['owner', 'instructor', 'member']; }
+    function canEdit(ws, mission) {
+      return isMember(ws) && (role(ws) in ['owner', 'instructor']
+        || (role(ws) == 'member' && mission.createdBy == request.auth.uid));
+    }
+    function limitFor(ws) {
+      let s = get(/databases/$(database)/documents/subscriptions/$(ws)).data;
+      return !(s.status in ['active', 'trialing']) ? 3
+        : s.plan == 'institutional' ? 2000
+        : s.plan == 'pro' ? 100 : 3;
+    }
+    function validMission(m) {
+      return m.title is string && m.title.size() >= 1 && m.title.size() <= 120
+        && m.snapshot is map && m.snapshot.schemaVersion == 1
+        && m.body in ['mars', 'moon'] && m.snapshot.body == m.body
+        && m.status in ['READY', 'CAUTION', 'NO-GO', 'UNKNOWN']
+        && m.archived is bool && m.revision is int;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['displayName'])
+        && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 80;
+    }
+
+    match /subscriptions/{ws} {
+      allow read: if isMember(ws);
+      allow write: if false;
+    }
+
+    match /workspaces/{ws} {
+      allow read: if isMember(ws);
+      allow write: if false;
+
+      match /members/{uid} {
+        allow read: if isMember(ws);
+        allow create, update: if isMember(ws) && role(ws) == 'owner' && uid != request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'role'])
+          && request.resource.data.uid == uid
+          && request.resource.data.role in ['owner', 'instructor', 'member', 'viewer'];
+        allow delete: if isMember(ws) && role(ws) == 'owner' && uid != request.auth.uid;
+      }
+
+      match /meta/{docId} {
+        allow read: if isMember(ws);
+        allow update: if docId == 'usage' && canCreate(ws)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['missions'])
+          && request.resource.data.missions == resource.data.missions + 1
+          && request.resource.data.missions <= limitFor(ws);
+      }
+
+      match /missions/{id} {
+        allow read: if isMember(ws);
+        allow create: if canCreate(ws)
+          && request.resource.data.keys().hasOnly(['title', 'body', 'status', 'snapshot', 'revision', 'archived', 'createdBy', 'createdAt', 'updatedAt'])
+          && validMission(request.resource.data)
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.revision == 1 && request.resource.data.archived == false
+          && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
+          && getAfter(usagePath(ws)).data.missions == get(usagePath(ws)).data.missions + 1;
+        allow update: if canEdit(ws, resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'status', 'snapshot', 'archived', 'revision', 'updatedAt'])
+          && validMission(request.resource.data)
+          && request.resource.data.revision == resource.data.revision + 1
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
+    }
+
+    // "Which workspaces am I in?" (collection-group query filtered on uid == me)
+    match /{path=**}/members/{uid} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

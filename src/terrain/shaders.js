@@ -35,6 +35,7 @@ uniform float uReveal;    // 0..1 radial reveal on entry
 uniform float uFpv;       // 0..1 helmet (first-person) view: haze + close-up ground detail
 uniform vec3 uFogCol;
 uniform float uFogK;
+uniform vec3 uSkyCol; // ambient sky light (Mars: dusty butterscotch; airless worlds: near black)
 varying vec2 vUv;
 varying vec3 vWorld;
 varying float vElev;
@@ -91,7 +92,7 @@ void main() {
   // sun visibility is baked into tShadow whenever the sun or relief changes (see ShadowBaker)
   float sh = mix(1.0, texture2D(tShadow, vUv).r, uShadowOn);
   float sunUp = smoothstep(-0.02, 0.06, uSun.y);
-  vec3 sky = vec3(0.86, 0.70, 0.55) * (0.14 + 0.10 * n.y);
+  vec3 sky = uSkyCol * (0.14 + 0.10 * n.y);
   vec3 lit = vis * (vec3(1.0, 0.95, 0.88) * ndl * sh * 1.25 * sunUp + sky);
 
   float hill = 0.5 + 0.5 * ndl * mix(1.0, sh, 0.7);
@@ -204,6 +205,7 @@ void main() {
 
 export const wallFrag = /* glsl */ `
 uniform float uStrata;
+uniform float uGrey;
 uniform float uReveal;
 varying float vElev;
 varying float vTop;
@@ -214,12 +216,14 @@ void main() {
   c *= 0.5 + 0.8 * pow(vTop, 2.0);
   float edge = smoothstep(0.985, 1.0, vTop);
   c += vec3(1.0, 0.6, 0.25) * edge * 0.8;
+  c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * 1.5, uGrey); // grey rock on airless worlds
   gl_FragColor = vec4(c * uReveal, 1.0);
   #include <colorspace_fragment>
 }`;
 
 export const floorFrag = /* glsl */ `
 uniform float uGrid;
+uniform float uGrey;
 uniform vec2 uSize;
 uniform float uReveal;
 varying vec3 vWorld;
@@ -230,6 +234,7 @@ void main() {
   float r = length(vWorld.xz) / length(uSize);
   float fade = smoothstep(1.6, 0.4, r);
   vec3 c = vec3(1.0, 0.55, 0.2) * l * 0.16 * fade;
+  c = mix(c, vec3(0.55, 0.65, 0.8) * l * 0.12 * fade, uGrey);
   gl_FragColor = vec4(c * uReveal, 1.0);
   #include <colorspace_fragment>
 }`;

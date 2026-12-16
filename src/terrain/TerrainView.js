@@ -96,7 +96,7 @@ export class TerrainView {
     const W = meta.width, H = meta.height;
     const sorted = Float32Array.from(heights.filter((_, i) => i % 97 === 0)).sort();
     this.h0 = meta.min + (sorted[sorted.length >> 1] / 65535) * (meta.max - meta.min);
-    this.curv = 1 / (2 * R_MARS_KM);
+    this.curv = 1 / (2 * (this.cfg.radiusKm || R_MARS_KM));
     this.texelKm = this.sizeX / W;
 
     const aH = new Float32Array(W * H);
@@ -146,7 +146,8 @@ export class TerrainView {
       uTime: { value: 0 }, uShadowOn: { value: 1 },
       uSlopeLim: { value: new THREE.Vector3(...this.cfg.slopeLim) },
       uReveal: { value: 1 },
-      uFpv: { value: 0 }, uFogCol: { value: new THREE.Color(0.80, 0.62, 0.47).convertSRGBToLinear() }, uFogK: { value: 0.3 },
+      uFpv: { value: 0 }, uFogCol: { value: new THREE.Color(...(this.cfg.fogCol || [0.80, 0.62, 0.47])).convertSRGBToLinear() }, uFogK: { value: this.cfg.fogK ?? 0.3 },
+      uSkyCol: { value: new THREE.Vector3(...(this.cfg.skyCol || [0.86, 0.70, 0.55])) },
     };
     this.mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({
       vertexShader: terrainVert, fragmentShader: terrainFrag, uniforms: this.uniforms,
@@ -177,6 +178,7 @@ export class TerrainView {
     this.wallUniforms = {
       uExag: this.uniforms.uExag, uHmin: this.uniforms.uHmin, uHmax: this.uniforms.uHmax, uH0: this.uniforms.uH0, uCurv: this.uniforms.uCurv,
       uBaseY: { value: this.baseY }, uStrata: { value: this.cfg.strata }, uReveal: this.uniforms.uReveal,
+      uGrey: { value: this.cfg.grey ? 1 : 0 },
     };
     const walls = new THREE.Mesh(this.makeWalls(aHm, Wm, Hm), new THREE.ShaderMaterial({
       vertexShader: wallVert, fragmentShader: wallFrag, uniforms: this.wallUniforms, side: THREE.DoubleSide,
@@ -189,7 +191,7 @@ export class TerrainView {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(this.sizeX * 5, this.sizeZ * 5).rotateX(-Math.PI / 2),
       new THREE.ShaderMaterial({
         vertexShader: floorVert, fragmentShader: floorFrag, transparent: false,
-        uniforms: { uGrid: { value: this.cfg.gridKm }, uSize: this.uniforms.uSize, uReveal: this.uniforms.uReveal },
+        uniforms: { uGrid: { value: this.cfg.gridKm }, uSize: this.uniforms.uSize, uReveal: this.uniforms.uReveal, uGrey: { value: this.cfg.grey ? 1 : 0 } },
       }));
     this.floor = floor;
     floor.position.y = this.baseY - this.sizeX * 0.01;
@@ -432,7 +434,7 @@ export class TerrainView {
 
   // ------------------------------------------------------------------ input
   onWheel(e) {
-    if (this.fpvOn) { this.app.fpv.onWheel(e); return; }
+    if (this.fpvOn) { (this.walker || this.app.fpv).onWheel(e); return; }
     if (this.mode === 'fly' || this.mode === 'transit') return;
     const dy = e.deltaY * (e.deltaMode === 1 ? 30 : 1);
     this.lastUser = this.time;
@@ -463,7 +465,7 @@ export class TerrainView {
   }
 
   onDrag(dx, dy, buttons, shift) {
-    if (this.fpvOn) { this.app.fpv.onDrag(dx, dy); return; }
+    if (this.fpvOn) { (this.walker || this.app.fpv).onDrag(dx, dy); return; }
     if (this.mode === 'fly' || this.mode === 'transit') return;
     this.lastUser = this.time;
     if (buttons === 2 || shift) {
@@ -544,6 +546,7 @@ export class TerrainView {
   setTime(ltst) { this.ltst = ltst; }
 
   sunDir() {
+    if (this.cfg.sunDir) return this.cfg.sunDir(this); // other worlds supply their own sun
     const s = sunPosition(this.lat0, this.ltst, this.decl);
     const el = s.elevation * Math.PI / 180, az = s.azimuth * Math.PI / 180;
     return { vec: new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)), ...s };
@@ -572,7 +575,7 @@ export class TerrainView {
       this.cam.target.y = THREE.MathUtils.lerp(this.cam.target.y, ty, damp(dt, 5));
       if (this.autoOrbit) this.cam.az += dt * this.autoOrbit;
     }
-    if (this.fpvOn) this.app.fpv.applyCamera(dt);
+    if (this.fpvOn) (this.walker || this.app.fpv).applyCamera(dt);
     else this.applyCamera();
     this.updateStalks();
 
@@ -628,7 +631,7 @@ export class TerrainView {
     const d = this.cam.dist;
     out.push(['RANGE', d >= 10 ? `${fmtNum(d, 0)} km` : d >= 1 ? `${d.toFixed(2)} km` : `${fmtNum(d * 1000)} m`]);
     if (c) {
-      const ll = this.xzToLonLat(c.x, c.z);
+      const ll = this.cfg.coordAt ? this.cfg.coordAt(c.x, c.z) : this.xzToLonLat(c.x, c.z);
       const e = this.elevAt(c.x, c.z);
       out.push(['LAT', fmtLat(ll.lat)], ['LON', fmtLon(ll.lon)], ['ELEV', `${fmtNum(e)} m`]);
       const slope = this.slopeAt(c.x, c.z);

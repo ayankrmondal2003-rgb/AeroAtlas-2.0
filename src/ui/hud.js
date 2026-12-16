@@ -77,9 +77,19 @@ export class Hud {
   setCrumbs(mode) {
     this.left.classList.toggle('marswalk-planner', mode === 'site');
     const c = $('crumbs');
+    if (mode === 'moon') { this.app.moon.renderCrumbs(c); return; }
+    if (mode === 'solar') { this.app.solar.renderCrumbs(c); return; }
     const parts = [['orbit', 'Mars'], ['crater', 'Jezero Crater'], ['site', 'Marswalk Zone']];
     const idx = parts.findIndex((p) => p[0] === mode);
     c.innerHTML = '';
+    if (this.app.solar) {
+      const b = document.createElement('button');
+      b.className = 'world';
+      b.textContent = '☉ Solar system';
+      b.onclick = () => this.app.goTo('solar');
+      c.appendChild(b);
+      const s = document.createElement('span'); s.className = 'sep'; s.textContent = '›'; c.appendChild(s);
+    }
     parts.slice(0, idx + 1).forEach(([m, name], i) => {
       if (i) { const s = document.createElement('span'); s.className = 'sep'; s.textContent = '›'; c.appendChild(s); }
       const b = document.createElement('button');
@@ -88,6 +98,16 @@ export class Hud {
       b.onclick = () => this.app.goTo(m);
       c.appendChild(b);
     });
+    // the other explorable world
+    if (this.app.moon) {
+      const s = document.createElement('span'); s.className = 'sep'; s.textContent = '│'; c.appendChild(s);
+      const b = document.createElement('button');
+      b.className = 'world';
+      b.textContent = '☾ Moon';
+      b.title = 'Explore the lunar south pole (LRO LOLA 5 m terrain)';
+      b.onclick = () => this.app.moon.enter();
+      c.appendChild(b);
+    }
   }
 
   readout(list) {
@@ -225,8 +245,15 @@ export class Hud {
       <div class="sec">
         <div class="sec-h">Landing sites <span class="tag">${LANDING_SITES.length}</span></div>
         <div class="rows">${sites}</div>
-      </div>`;
+      </div>${this.app.moon ? `
+      <div class="sec">
+        <div class="sec-h">Other worlds <span class="tag">NEW</span></div>
+        <div class="rows"><button class="row active" id="btn-moon"><span class="ic">☾</span><span><div class="nm">The Moon · south pole</div><div class="ds">LRO LOLA 5 m terrain · mapped sites only</div></span><span class="rt">OPEN</span></button>
+          <button class="row" id="btn-solar"><span class="ic">☉</span><span><div class="nm">Solar system</div><div class="ds">All eight planets · zoom out to see them</div></span><span class="rt">VIEW</span></button></div>
+      </div>` : ''}`;
     $('btn-descend').onclick = () => { this.closeSheet(); this.app.descendToJezero(); };
+    if ($('btn-moon')) $('btn-moon').onclick = () => { this.closeSheet(); this.app.moon.enter(); };
+    if ($('btn-solar')) $('btn-solar').onclick = () => { this.closeSheet(); this.app.solar.enter(); };
     $('lnk-ez').onclick = (e) => { e.preventDefault(); this.closeSheet(); if (!orbit.zones) this.app.toggleZones(); };
     this.left.querySelectorAll('[data-site]').forEach((b) => {
       b.onclick = () => {
@@ -491,6 +518,7 @@ export class Hud {
         ${this.spaceWeatherBlock()}
         <div class="assump">Dose at the rate Curiosity's RAD measured on the surface (${RAD_MSV_PER_DAY} mSv/day); NASA's career limit is 600 mSv. Shelter time is the longest ${pl.params.rover ? 'drive' : 'walk'} back to the airlock if a solar-storm warning comes in, worst at ${(r.shelter.d / 1000).toFixed(2)} km along the route.</div>
         ${readinessHTML(v, b.marginPct)}
+        ${this.app.solarShield ? (this.app.missionOps?.entitled('solarShield') === false ? this.app.missionOps.locked('solarShield') : this.app.solarShield.html(pl)) : ''}
         ${r.o2Out ? `<div class="assump dead-note"><b>✖ O₂ runs out at ${(r.o2Out.d / 1000).toFixed(2)} km</b> (${formatHM(r.sun.start + r.o2Out.t / 3698.9)} LTST, ${fmtDur(r.o2Out.t)} into the EVA) while ${r.o2Out.kind === 'stop' ? 'working at a stop' : pl.params.rover ? 'driving' : 'walking'}. The red dashes are the part of the route EV1 never reaches. Press SIMULATE to see it.</div>` : ''}
         <div class="assump planner-pnr">${pl.params.rover
           ? (r.pnr ? `<b style="color:#ff7b7b">Walkback limit</b> at ${(r.pnr.d / 1000).toFixed(2)} km (red marker). If the rover breaks down past it, walking home needs ${r.pnr.need.toFixed(2)} kg of O₂ but only ${r.pnr.limit.toFixed(2)} kg is available above the reserve. Apollo 15–17 drove under the same rule.`
@@ -503,6 +531,7 @@ export class Hud {
     this.left.innerHTML = `
       <div class="sec">
         <div class="sec-h">Marswalk planner <span class="tag">EV1 · ${pl.params.rover ? 'ROVER' : 'ON FOOT'}</span></div>
+        <button class="btn planner-ops" id="btn-mission-ops" aria-haspopup="dialog" aria-controls="modal">MISSION OPS<small>Compare routes · save &amp; share · plans · Moon · report</small></button>
         <button class="btn planner-weather" id="btn-planner-weather" aria-haspopup="dialog" aria-controls="modal">JEZERO WEATHER · MEDA<small>Archived rover observations · Sols 70–71 · not live</small></button>
         <div class="ctl goal"><label for="p-goal">Mission goal</label><select id="p-goal">${MISSION_GOALS.map((g) => `<option value="${g.id}" ${g.id === pl.goal ? 'selected' : ''}>${g.name}</option>`).join('')}</select></div>
         <div class="assump">${(MISSION_GOALS.find((g) => g.id === pl.goal) || MISSION_GOALS[0]).why}</div>
@@ -532,6 +561,8 @@ export class Hud {
     this.left.querySelectorAll('[data-rm]').forEach((b) => { b.onclick = () => pl.remove(+b.dataset.rm); });
     this.left.querySelectorAll('[data-photo]').forEach((b) => { b.onclick = () => this.openPhoto(pl.waypoints[+b.dataset.photo].poi.id); });
     $('btn-planner-weather').onclick = (e) => openWeatherIntelligence(this.app, e.currentTarget);
+    $('btn-mission-ops').onclick = () => this.app.missionOps?.open();
+    if (this.app.solarShield && $('ss-scn')) this.app.solarShield.bind(pl, $);
     if ($('btn-donki-retry')) $('btn-donki-retry').onclick = async () => {
       this.app.spaceWeather = null; this.spaceWeatherChanged();
       this.app.spaceWeather = await fetchSpaceWeather(); this.spaceWeatherChanged();
@@ -657,6 +688,16 @@ export class Hud {
         <tr><td>Elevation, slope, route</td><td>MRO · HiRISE stereo</td><td>Mars 2020 TRN DTM, 1 m (USGS)</td></tr>
         <tr><td>Thermal</td><td>Mars Odyssey · THEMIS</td><td>Night-IR controlled mosaic, 100 m</td></tr>
         ${this.app.fpv ? '<tr><td>Helmet-view skyline</td><td>MRO · CTX stereo</td><td>Computed from the 20 m crater DEM: highest angle per bearing, with Mars curvature</td></tr>' : ''}</table>
+      <h3>SOLAR SYSTEM</h3>
+      <table><tr><th>LAYER</th><th>SOURCE</th><th>NOTES</th></tr>
+        <tr><td>Sun, Mercury, Venus, Earth, Jupiter, Saturn and its rings, Uranus, Neptune</td><td>Solar System Scope textures (solarsystemscope.com), CC BY 4.0</td><td>Based on NASA imagery and elevation data; unmapped areas filled in artistically, colours enhanced. View only</td></tr>
+        <tr><td>Planet positions</td><td>JPL Solar System Dynamics: approximate Keplerian elements (E. M. Standish)</td><td>Valid 1800–2050, projected onto the ecliptic. Sizes and distances not to scale; spin sped up</td></tr></table>
+      <h3>THE MOON</h3>
+      <table><tr><th>LAYER</th><th>MISSION / INSTRUMENT</th><th>PRODUCT</th></tr>
+        <tr><td>Globe colour</td><td>LRO · LROC Wide Angle Camera</td><td>CGI Moon Kit colour map, 16k source shown at up to 8k (NASA's Scientific Visualization Studio; ASU LROC WAC Hapke-normalised mosaic). Optimised for appearance, not science</td></tr>
+        <tr><td>Globe relief, topography, elevation readout</td><td>LRO · LOLA</td><td>CGI Moon Kit ldem_64, 64 px/deg ≈ 0.5 km (NASA's Scientific Visualization Studio)</td></tr>
+        <tr><td>Explorable south-pole regions: terrain, slope, surface walk, route planner</td><td>LRO · LOLA</td><td>5 m/px site DEMs Site01, 04, 06, 11 (NASA GSFC PGDA product 78; Barker et al.)</td></tr>
+        <tr><td>Shaded relief at the sites</td><td>Computed</td><td>Lit from the LOLA DEM; no imagery. Sun limited to the real polar range unless "survey light" is on</td></tr></table>
       <h3>STOP PHOTOS</h3>
       <table><tr><th>STOP</th><th>CAMERA</th><th>IMAGE</th></tr>
         <tr><td>Octavia E. Butler Landing</td><td>Perseverance Navcam</td><td>Sol 16 raw image, NASA/JPL-Caltech</td></tr>

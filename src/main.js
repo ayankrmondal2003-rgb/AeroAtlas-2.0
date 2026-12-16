@@ -18,6 +18,10 @@ import { Hud } from './ui/hud.js';
 import { Sound } from './ui/sound.js';
 import { CRATER_VIEW_POIS, SITE_POIS, DEFAULT_PLAN, MISSION_GOALS } from './data/places.js';
 import { fmtNum } from './lib/geo.js';
+import { SolarShield } from './ui/solarShield.js';
+import { MissionOps } from './ui/missionOps.js';
+import { MoonWorld } from './moon/MoonWorld.js';
+import { SolarView } from './solar/SolarView.js';
 
 const TOP = Math.PI / 2 - 0.0015;
 const BASE_FOV = 40; // vertical FOV in landscape; portrait screens widen it so the horizontal view stays usable
@@ -74,7 +78,7 @@ class App {
     const aspect = this.w / this.h;
     // portrait: keep ~40 deg horizontally instead of squeezing the view to a slit
     const fov = aspect >= 1 ? BASE_FOV : Math.min(78, (2 * Math.atan(Math.tan((BASE_FOV * Math.PI) / 360) / aspect) * 180) / Math.PI);
-    for (const v of [this.orbit, this.crater, this.site]) {
+    for (const v of [this.orbit, this.crater, this.site, this.moon?.view, this.moon?.globe, this.solar]) {
       if (!v) continue;
       v.camera.aspect = aspect;
       v.camera.fov = fov;
@@ -133,6 +137,11 @@ class App {
       onClick: () => this.enterSite(), priority: 10,
     });
 
+    this.solarShield = new SolarShield(this, 'mars');
+    this.missionOps = new MissionOps(this);
+    // the Moon: LOLA south-pole sites, loaded only when the user goes there
+    this.moon = new MoonWorld(this);
+    this.solar = new SolarView(this);
     this.planner = new Planner(this, this.site, SITE_POIS);
     this.planner.init();
     this.planner.setPlan(DEFAULT_PLAN); // route solved now, so its line shaders compile during loading
@@ -157,11 +166,32 @@ class App {
     this.crossfade.render(this.orbit, this.crater, 0.5);
     this.crossfade.render(this.crater, this.site, 0.5);
 
-    this.setActive(this.orbit, 'orbit');
-    this.hud.renderOrbit(this.orbit);
+    // open on the solar system (Mars and the Moon are entered from there); ?start=mars opens
+    // straight on the Mars globe, as before, and is what the browser test scripts use
+    const params = new URLSearchParams(location.search);
+    let startSolar = params.get('start') !== 'mars' && !params.has('autopilot');
+    if (startSolar) {
+      try {
+        await this.solar.build();
+        this.resize();
+        this.solar.update(0.016);
+        this.renderer.render(this.solar.scene, this.solar.camera); // compile behind the loader
+      } catch (e) {
+        console.error(e);
+        startSolar = false; // planet maps missing: fall back to Mars
+      }
+    }
+    if (startSolar) {
+      this.setActive(this.solar, 'solar');
+      this.solar.renderHud();
+    } else {
+      this.setActive(this.orbit, 'orbit');
+      this.hud.renderOrbit(this.orbit);
+    }
     this.bindInput();
     loadingVideo.finish();
-    this.hud.caption('AERO ATLAS', this.touch ? 'Pinch to zoom toward Jezero. Drag to spin Mars.' : 'Scroll to zoom toward Jezero. Drag to spin Mars.', 5000);
+    if (startSolar) this.hud.caption('AERO ATLAS', `The solar system today. Only Mars and the Moon can be explored: ${this.touch ? 'tap' : 'click'} one, then zoom in.`, 6000);
+    else this.hud.caption('AERO ATLAS', this.touch ? 'Pinch to zoom toward Jezero. Drag to spin Mars.' : 'Scroll to zoom toward Jezero. Drag to spin Mars.', 5000);
     this.renderer.setAnimationLoop((t) => this.frame(t));
     // live CME forecasts for Mars (NASA DONKI); optional, the app works the same without it
     this.spaceWeather = null;
@@ -176,6 +206,10 @@ class App {
     this.labels.setVisible('orbit', mode === 'orbit');
     this.labels.setVisible('crater', mode === 'crater');
     for (const g of ['site', 'wp', 'eva', 'pin']) this.labels.setVisible(g, mode === 'site');
+    this.moon?.syncLabels();
+    this.labels.setVisible('solar', mode === 'solar');
+    document.body.classList.toggle('world-moon', mode === 'moon');
+    document.body.classList.toggle('world-solar', mode === 'solar');
     if (mode !== 'site') { this.pin?.close(); if (this.fpv?.active) this.fpv.exit(); }
   }
 
@@ -244,6 +278,9 @@ class App {
 
   async exitUp(view = this.active) {
     if (this.busy) return;
+    if (this.mode === 'moon') { await this.moon.exitUp(); return; }
+    if (this.mode === 'solar') return; // already the top level
+    if (view === this.orbit) { await this.solar.enter(); return; }
     if (view === this.crater) {
       this.busy = true;
       this.hud.clearPanels();
@@ -281,6 +318,10 @@ class App {
   }
 
   async goTo(mode) {
+    if (mode === 'solar') { await this.solar.enter(); return; }
+    if (mode === 'moon') { await this.moon.enter(); return; }
+    if (this.mode === 'moon') { await this.moon.exit(); if (this.mode === 'moon') return; }
+    if (this.mode === 'solar') { await this.solar.enterMars(); if (this.mode !== 'orbit') return; }
     const order = ['orbit', 'crater', 'site'];
     while (order.indexOf(this.mode) > order.indexOf(mode) && !this.busy) await this.exitUp();
     if (mode === 'crater' && this.mode === 'orbit') await this.descendToJezero();
@@ -318,7 +359,8 @@ class App {
     const v = this.active;
     if (!(v instanceof TerrainView)) return;
     v.toggleLayer(id, on);
-    this.hud.terrainLegend(v);
+    if (this.mode === 'moon') this.moon.legend();
+    else this.hud.terrainLegend(v);
     this.sound.click();
   }
 
@@ -426,6 +468,8 @@ class App {
   onCanvasClick() {
     if (document.body.classList.contains('sheet-open')) { this.hud.closeSheet(); return; }
     if (this.busy) return;
+    if (this.mode === 'moon') { this.moon.onClick(); return; }
+    if (this.mode === 'solar') { this.solar.onClick(); return; }
     if (this.mode === 'site' && this.fpv?.active) { this.fpv.onClick(); return; }
     if (this.mode === 'site') {
       const p = this.site.pick();
@@ -444,7 +488,7 @@ class App {
 
   onKey(e) {
     const k = e.key.toLowerCase();
-    if (k === 'c') { this.director.toggle(); return; }
+    if (k === 'c') { if (this.mode !== 'moon' && this.mode !== 'solar') this.director.toggle(); return; }
     if (k === 'escape' && this.director.running) { this.director.interrupt(); return; }
     if (k === 'h') { document.getElementById('hud').classList.toggle('hidden'); document.getElementById('labels').style.opacity = document.getElementById('hud').classList.contains('hidden') ? 0.0 : 1; return; }
     if (k === 'r' && !e.metaKey && !e.ctrlKey) { this.hud.recorder.toggle(); return; }
@@ -452,6 +496,8 @@ class App {
     if (k === 'k') { this.director.captions = !this.director.captions; this.hud.toast(`CAPTIONS ${this.director.captions ? 'ON' : 'OFF'}`); return; }
     if (this.busy) return;
     if (k === 'escape' && this.pin?.open) { this.pin.close(); return; }
+    if (this.mode === 'moon' && this.moon.onKey(k)) return;
+    if (this.mode === 'solar') { this.solar.onKey(k); return; }
     if (this.mode === 'site' && this.fpv?.active) {
       if (k === 'escape' || k === 'f') { this.fpv.exit(); return; }
       if (this.fpv.onKey(k)) return;
@@ -483,6 +529,7 @@ class App {
     const v = this.active;
 
     if (v === this.site && this.fpv?.active) this.fpv.update(dt);
+    else if (this.mode === 'moon' && this.moon.walk.active) this.moon.walk.update(dt);
     else if (v instanceof TerrainView && !this.busy) {
       const kx = (this.keys.has('d') || this.keys.has('arrowright') ? 1 : 0) - (this.keys.has('a') || this.keys.has('arrowleft') ? 1 : 0);
       const kz = (this.keys.has('s') || this.keys.has('arrowdown') ? 1 : 0) - (this.keys.has('w') || this.keys.has('arrowup') ? 1 : 0);
@@ -502,12 +549,14 @@ class App {
     }
 
     if (this.mode === 'site') { this.planner.update(dt); this.planner.frame(); this.pin.frame(); }
-    const groups = this.mode === 'orbit' ? ['orbit'] : this.mode === 'crater' ? ['crater'] : ['site', 'wp', 'eva', 'pin'];
+    if (this.mode === 'moon') this.moon.frame(dt);
+    if (this.mode === 'solar') this.solar.frame();
+    const groups = this.mode === 'orbit' ? ['orbit'] : this.mode === 'crater' ? ['crater'] : this.mode === 'moon' ? ['moon', 'moonglobe'] : this.mode === 'solar' ? ['solar'] : ['site', 'wp', 'eva', 'pin'];
     for (const g of groups) this.labels.update(g, v.camera, this.w, this.h);
 
     this.streaks.intensity += ((this.streaksOn ? 1 : 0) - this.streaks.intensity) * Math.min(1, dt * 3);
     this.streaks.update(dt);
-    if (now - this.readoutAt > 100) { this.readoutAt = now; this.hud.readout(this.fpv?.active ? this.fpv.readout() : v.readout()); }
+    if (now - this.readoutAt > 100) { this.readoutAt = now; this.hud.readout(this.fpv?.active ? this.fpv.readout() : this.moon?.walk.active ? this.moon.walk.readout() : v.readout()); }
     if (!this.busy) this.updatePrompts();
     this.director.update(dt);
     this.journal?.frame(now);
@@ -529,6 +578,10 @@ class App {
       if (inBox && c.cam.dist < 26) this.hud.prompt(`<span class="big">MARSWALK ZONE</span>${this.touch ? 'PINCH OR TAP' : 'SCROLL OR CLICK'} TO ENTER · HiRISE 25 CM<span class="chev">▼</span>`);
       else this.hud.prompt(null);
       this.zoneLabel.world.set(z.cx, c.yAt(z.cx, z.z0) + c.stalkH() * 0.6, z.z0);
+    } else if (this.mode === 'moon') {
+      this.moon.updatePrompt();
+    } else if (this.mode === 'solar') {
+      this.solar.updatePrompt();
     } else {
       this.hud.reticle(false);
       if (this.fpv?.active) { this.hud.prompt(null); return; }

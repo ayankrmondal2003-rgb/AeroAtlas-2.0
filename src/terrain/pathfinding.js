@@ -1,5 +1,11 @@
 // A* over a heightfield grid. Cost = metabolic energy (so the route minimises O2),
 // with hard no-go cells where the fine-scale slope map exceeds the walking limit.
+//
+// params.costMode picks the candidate generator used by route comparison:
+//   'energy'   (default) least metabolic energy, the original planner
+//   'distance' shortest ground distance (flat-walking energy per metre, no climb term)
+//   'gentle'   energy with an extra penalty that grows with slope, to stay on flatter ground
+// All modes keep the same hard slope penalties, and the heuristic stays admissible.
 import { stepCost, EVA_DEFAULTS } from './eva.js';
 
 class Heap {
@@ -56,6 +62,7 @@ export class CostGrid {
     const start = ay * w + ax, goal = by * w + bx;
     const maxTan = Math.tan(params.maxSlope * Math.PI / 180);
     const flatJPerM = stepCost(1, 0, params) * 0.98;
+    const mode = params.costMode || 'energy';
     const heur = (i) => {
       const x = i % w, y = (i / w) | 0;
       return Math.hypot((x - bx) * cellX, (y - by) * cellY) * flatJPerM;
@@ -86,7 +93,13 @@ export class CostGrid {
           if (fs > params.maxSlope) pen = Math.max(pen, 25);
           else if (fs > params.maxSlope * 0.7) pen = Math.max(pen, 1.6);
         }
-        const c = g[cur] + stepCost(dist, dh, params) * pen;
+        let base;
+        if (mode === 'distance') base = Math.hypot(dist, dh) * flatJPerM / 0.98;
+        else {
+          base = stepCost(dist, dh, params);
+          if (mode === 'gentle') { const r = Math.abs(dh) / dist / maxTan; base *= 1 + 3 * r * r; }
+        }
+        const c = g[cur] + base * pen;
         if (c < g[ni]) {
           g[ni] = c;
           from[ni] = cur;

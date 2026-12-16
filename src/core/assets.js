@@ -129,7 +129,7 @@ async function greyPNG(src) {
 }
 
 /** 16-bit heights packed into a lossless PNG: value = R * 256 + G. */
-async function heightPNG(src) {
+export async function heightPNG(src) {
   const blob = await fetch(src).then((r) => r.blob());
   const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const c = document.createElement('canvas');

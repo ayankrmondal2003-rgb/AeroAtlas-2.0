@@ -1,0 +1,96 @@
+{
+ "regionId": "lola-site06-nobile-rim-1",
+ "name": "Nobile rim 1 (LOLA Site 06)",
+ "body": "moon",
+ "source": {
+  "url": "https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/Site06/Site06_final_adj_5mpp_surf.tif",
+  "productId": "LOLA 5 m/px south pole site DEM Site06 (PGDA product 78)",
+  "attribution": "NASA GSFC PGDA / LRO LOLA Science Team (Barker et al.)",
+  "file": "Site06_final_adj_5mpp_surf.tif",
+  "sha256": "cca17e8067601dd659b583f889204db6bce685bc30c60a9e62427a8bce36b03d"
+ },
+ "crs": "PROJCS[\"unknown\",GEOGCS[\"unknown\",DATUM[\"unknown\",SPHEROID[\"unknown\",1737400,0]],PRIMEM[\"Reference meridian\",0],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Polar_Stereographic\"],PARAMETER[\"latitude_of_origin\",-90],PARAMETER[\"central_meridian\",0],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1],AXIS[\"Easting\",NORTH],AXIS[\"Northing\",NORTH]]",
+ "projection": {
+  "proj": "stere",
+  "lat_0": -90,
+  "lat_ts": -90,
+  "lon_0": 0,
+  "x_0": 0,
+  "y_0": 0,
+  "R": 1737400,
+  "units": "m",
+  "no_defs": true
+ },
+ "geo": {
+  "center": {
+   "lat": -85.43810048274601,
+   "lon": 37.3666694127687
+  },
+  "corners": [
+   {
+    "lat": -85.35325142431674,
+    "lon": 31.660751096636595
+   },
+   {
+    "lat": -84.97628328631195,
+    "lon": 38.072781873990834
+   },
+   {
+    "lat": -85.47632419407181,
+    "lon": 43.22853025996593
+   },
+   {
+    "lat": -85.89921756871605,
+    "lon": 36.50144112050632
+   }
+  ],
+  "cornerOrder": "NW, NE, SE, SW (grid up = +y)"
+ },
+ "detail": {
+  "width": 4000,
+  "height": 4000,
+  "cellSizeM": 5.0,
+  "normal": "normal.jpg",
+  "slope": "slope.png",
+  "albedo": "albedo.jpg",
+  "albedoNote": "uniform regolith grey x ambient occlusion computed from the LOLA DEM; not imagery"
+ },
+ "bounds": {
+  "x0": 74000.0,
+  "y0": 100000.0,
+  "x1": 94000.0,
+  "y1": 120000.0,
+  "units": "m (projected)"
+ },
+ "center": {
+  "x": 84000.0,
+  "y": 110000.0
+ },
+ "nativeCellSizeM": 5.0,
+ "cellSizeM": 19.53125,
+ "width": 1024,
+ "height": 1024,
+ "heightmap": "heightmap.png",
+ "slope": "slope.png",
+ "slopeScale": 0.25,
+ "shade": "shade.png",
+ "shadeNote": "Elevation-shaded relief computed from the DEM; not imagery",
+ "elevation": {
+  "offset": 861.1240844726562,
+  "scale": 0.09061989973566918,
+  "units": "m",
+  "verticalScaleApplied": 1.0,
+  "nodataValue": 65535,
+  "sourceNodata": null,
+  "min": 861.1240844726562,
+  "max": 6799.80859375
+ },
+ "files": {
+  "heightmap.png": "26be80eeed7b604c0c2c9880c61570add9a53de80c8a6a06373226f084366b11",
+  "slope.png": "685a20c1e85c90daed7b53fa5a77ddeedeabb04adf2831364a5405e79bb9c69d",
+  "shade.png": "74abfeb133b28f234a1097720b2ce757e349402adcbb160f4e6f022de6c351e6",
+  "normal.jpg": "8a03b78d54d0b24e394b3fcc5a53703a7e487d50f781d9b55de2c589bfc83b5e",
+  "albedo.jpg": "05ac945858b928599c3f068df453c54cdc0024928092e33341edc1fe6064dc5b"
+ },
+ "builtAt": "2026-12-16T17:54:13.371527+00:00"
+}

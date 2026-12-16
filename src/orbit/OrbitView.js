@@ -223,6 +223,13 @@ export class OrbitView {
       if (this.pushIn > 240) { this.pushIn = 0; this.app.descendToJezero(); }
       return;
     }
+    if (dy > 0 && this.alt >= MAX_ALT * 0.98 && this.app.solar) {
+      // keep pulling out: up to the solar system
+      this.pushOut = (this.pushOut || 0) + dy;
+      if (this.pushOut > 320) { this.pushOut = 0; this.app.solar.enter(); }
+      return;
+    }
+    this.pushOut = 0;
     this.pushIn = Math.max(0, this.pushIn - Math.abs(dy) * 0.5);
     this.altTarget = THREE.MathUtils.clamp(this.altTarget * Math.exp(dy * 0.0014), MIN_ALT, MAX_ALT);
   }

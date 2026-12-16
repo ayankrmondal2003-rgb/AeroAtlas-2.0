@@ -116,7 +116,7 @@ export class Director {
   async script() {
     const a = this.app;
     // back to orbit
-    while (a.mode !== 'orbit') { await this.step(a.exitUp()); await this.until(() => !a.busy); }
+    while (a.mode !== 'orbit') { await this.step(a.mode === 'solar' ? a.goTo('orbit') : a.exitUp()); await this.until(() => !a.busy); }
     const o = a.orbit;
     o.autoSpin = true;
     o.lastUser = o.time + 1;

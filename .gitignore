@@ -3,3 +3,19 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# Firebase / Supabase secrets and local env (never commit)
+.env.local
+.env.*.local
+*firebase-adminsdk*.json
+service-account*.json
+firebase-debug.log
+firestore-debug.log
+.firebase/
+
+# raw LOLA site DEMs (≈190 MB); the baked tiles live in public/data/moon/
+Moon dataset/
+# NASA SVS CGI Moon Kit global maps (≈45 MB); baked into public/data/moon/globe/
+Moon global/
+# Solar System Scope textures (CC BY 4.0); baked into public/data/solar/
+Solar textures/

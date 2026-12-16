@@ -13,7 +13,7 @@ const out=path.resolve('artifacts/weather');fs.mkdirSync(out,{recursive:true});
   await page.route('**/api/space-weather**',limited);await page.route('https://api.nasa.gov/**',limited);
   let catalogCalls=0;
   await page.route('**/meda/catalog.json*',async r=>{catalogCalls++;if(catalogCalls===1)await r.fulfill({status:503,body:'Test failure'});else await r.continue();});
-  await page.goto(process.env.URL||'http://127.0.0.1:4175/?q=low');
+  await page.goto(process.env.URL||'http://127.0.0.1:4175/?q=low&start=mars');
   await page.waitForFunction(()=>window.solAtlas?.journal?.loaded&&document.getElementById('loader').classList.contains('done'),null,{timeout:180000});
   assert.equal(catalogCalls,0,'weather is lazy, does not block startup');
   const idle=mode=>page.waitForFunction(m=>window.solAtlas.mode===m&&!window.solAtlas.busy,mode,{timeout:120000});

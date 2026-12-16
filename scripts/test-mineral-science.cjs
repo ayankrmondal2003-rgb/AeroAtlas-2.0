@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
       page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
       await page.route('**/api/space-weather**', (r) => r.fulfill({ json: [] }));
       await page.route('https://api.nasa.gov/**', (r) => r.fulfill({ json: [], headers: { 'access-control-allow-origin': '*' } }));
-      await page.goto(process.env.URL || 'http://127.0.0.1:5173/?q=low');
+      await page.goto(process.env.URL || 'http://127.0.0.1:5173/?q=low&start=mars');
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
       await page.waitForFunction(() => document.getElementById('loader').classList.contains('done'), null, { timeout: 300000 });
       const idle = (mode) => page.waitForFunction((m) => window.solAtlas.mode === m && !window.solAtlas.busy, mode, { timeout: 120000 });

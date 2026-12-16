@@ -1,0 +1,96 @@
+{
+ "regionId": "lola-site01-connecting-ridge",
+ "name": "Connecting Ridge (LOLA Site 01)",
+ "body": "moon",
+ "source": {
+  "url": "https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/Site01/Site01_final_adj_5mpp_surf.tif",
+  "productId": "LOLA 5 m/px south pole site DEM Site01 (PGDA product 78)",
+  "attribution": "NASA GSFC PGDA / LRO LOLA Science Team (Barker et al.)",
+  "file": "Site01_final_adj_5mpp_surf.tif",
+  "sha256": "3ba7b97cb00a2bcf21189c3aeb535f65afc21207154ab9f0d43c5bdc1f7e747e"
+ },
+ "crs": "PROJCS[\"unnamed\",GEOGCS[\"unnamed ellipse\",DATUM[\"unknown\",SPHEROID[\"unnamed\",1737400,0]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Polar_Stereographic\"],PARAMETER[\"latitude_of_origin\",-90],PARAMETER[\"central_meridian\",0],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1],AXIS[\"Easting\",NORTH],AXIS[\"Northing\",NORTH]]",
+ "projection": {
+  "proj": "stere",
+  "lat_0": -90,
+  "lat_ts": -90,
+  "lon_0": 0,
+  "x_0": 0,
+  "y_0": 0,
+  "R": 1737400,
+  "units": "m",
+  "no_defs": true
+ },
+ "geo": {
+  "center": {
+   "lat": -89.46316283403667,
+   "lon": -137.48955292199918
+  },
+  "corners": [
+   {
+    "lat": -89.35969193748329,
+    "lon": -101.88865803962798
+   },
+   {
+    "lat": -89.83511068271815,
+    "lon": -143.13010235415598
+   },
+   {
+    "lat": -89.333071056255,
+    "lon": -171.46923439005187
+   },
+   {
+    "lat": -89.0902836089219,
+    "lon": -136.46880071438582
+   }
+  ],
+  "cornerOrder": "NW, NE, SE, SW (grid up = +y)"
+ },
+ "detail": {
+  "width": 3200,
+  "height": 3200,
+  "cellSizeM": 5.0,
+  "normal": "normal.jpg",
+  "slope": "slope.png",
+  "albedo": "albedo.jpg",
+  "albedoNote": "uniform regolith grey x ambient occlusion computed from the LOLA DEM; not imagery"
+ },
+ "bounds": {
+  "x0": -19000.0,
+  "y0": -20000.0,
+  "x1": -3000.0,
+  "y1": -4000.0,
+  "units": "m (projected)"
+ },
+ "center": {
+  "x": -11000.0,
+  "y": -12000.0
+ },
+ "nativeCellSizeM": 5.0,
+ "cellSizeM": 15.625,
+ "width": 1024,
+ "height": 1024,
+ "heightmap": "heightmap.png",
+ "slope": "slope.png",
+ "slopeScale": 0.25,
+ "shade": "shade.png",
+ "shadeNote": "Elevation-shaded relief computed from the DEM; not imagery",
+ "elevation": {
+  "offset": -520.6644897460938,
+  "scale": 0.03783744839719411,
+  "units": "m",
+  "verticalScaleApplied": 1.0,
+  "nodataValue": 65535,
+  "sourceNodata": null,
+  "min": -520.6644897460938,
+  "max": 1958.974853515625
+ },
+ "files": {
+  "heightmap.png": "c050e356b9d890de51690a2184ecc89efae7493304d6b0f66e0184a468a3b51a",
+  "slope.png": "bd9b5da90dda370114fc91a3a4a4f86959384c4aa61bac76f4ce85b8fad6e69f",
+  "shade.png": "4888a23e798187d2b0aa32a69070ded1a92d0617529d2fdddacc6eecff008321",
+  "normal.jpg": "dcf7608faec8057e662fbb1d4786c6d065e272579e928ffd141f76c41de46f09",
+  "albedo.jpg": "3f7c718459d00c426eba34b28852b499c318aec85253441e3199111de7f41141"
+ },
+ "builtAt": "2026-12-16T17:48:22.913774+00:00"
+}

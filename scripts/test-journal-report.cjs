@@ -3,7 +3,7 @@ const out=path.resolve('artifacts/journal');fs.mkdirSync(out,{recursive:true});
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});try{
  const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/api/space-weather**',r=>r.fulfill({json:[]}));await page.route('https://api.nasa.gov/**',r=>r.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));
- await page.goto(process.env.URL||'http://127.0.0.1:4175/?q=low');await page.waitForFunction(()=>window.solAtlas?.journal?.loaded&&document.getElementById('loader').classList.contains('done'),null,{timeout:180000});
+ await page.goto(process.env.URL||'http://127.0.0.1:4175/?q=low&start=mars');await page.waitForFunction(()=>window.solAtlas?.journal?.loaded&&document.getElementById('loader').classList.contains('done'),null,{timeout:180000});
  console.log('QA app loaded');await page.evaluate(()=>{window.solAtlas.maxDt=2.5;window.solAtlas.descendToJezero();});await page.waitForFunction(()=>window.solAtlas.mode==='crater'&&!window.solAtlas.busy,null,{timeout:120000});await page.evaluate(()=>window.solAtlas.enterSite());await page.waitForFunction(()=>window.solAtlas.mode==='site'&&!window.solAtlas.busy,null,{timeout:120000});
  await page.evaluate(()=>{const a=window.solAtlas;a.maxDt=.5;a.planner.startSim(120);});await page.waitForFunction(()=>!!window.solAtlas.planner.sim?.pos);
  await page.evaluate(()=>window.solAtlas.journal.start());

@@ -10,7 +10,7 @@ const output=path.resolve('artifacts/journal');fs.mkdirSync(output,{recursive:tr
    const context=await browser.newContext(mobile?devices['iPhone 14']:{viewport:{width:1440,height:1000},acceptDownloads:true});
    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/api/space-weather**',r=>r.fulfill({json:[]}));await page.route('https://api.nasa.gov/**',r=>r.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));
-   const boot=async()=>{await page.goto(process.env.URL||'http://127.0.0.1:4175/?q=low');await page.waitForFunction(()=>document.getElementById('loader').classList.contains('done')&&window.solAtlas.journal.loaded,null,{timeout:180000});};
+   const boot=async()=>{await page.goto(process.env.URL||'http://127.0.0.1:4175/?q=low&start=mars');await page.waitForFunction(()=>document.getElementById('loader').classList.contains('done')&&window.solAtlas.journal.loaded,null,{timeout:180000});};
    const idle=mode=>page.waitForFunction(m=>window.solAtlas.mode===m&&!window.solAtlas.busy,mode,{timeout:120000});
    await boot();console.log('journal boot',mobile);
    assert(await page.locator('#journal-content').isHidden(),'collapsed by default');

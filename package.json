@@ -11,7 +11,16 @@
     "preview": "vite preview",
     "data": "python3 scripts/build_data.py",
     "android:sync": "npm run build && npx cap sync android",
-    "android:open": "npx cap open android"
+    "android:open": "npx cap open android",
+    "test": "node --test scripts/test-radiation.mjs scripts/test-environments.mjs scripts/test-moon.mjs scripts/test-solar.mjs scripts/test-mission-snapshot.mjs scripts/test-workspace.mjs scripts/test-meda.mjs scripts/test-spaceweather.mjs scripts/test-readiness.mjs scripts/test-journal.mjs",
+    "data:moon": "python scripts/build_lunar_data.py",
+    "data:moon:sites": "python scripts/build_moon_sites.py --dir \"Moon dataset\"",
+    "data:moon:globe": "python scripts/build_moon_globe.py --dir \"Moon global\"",
+    "test:firebase": "firebase emulators:exec --only firestore --project demo-aeroatlas \"node --test scripts/test-firestore-rules.mjs\"",
+    "firebase:deploy-rules": "firebase deploy --only firestore:rules,firestore:indexes",
+    "firebase:seed": "node firebase/seed-demo.mjs",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-aeroatlas",
+    "dev:emulator": "vite --mode emulator"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -23,9 +32,14 @@
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/orbitron": "^5.3.0",
     "@fontsource/rajdhani": "^5.3.0",
+    "@supabase/supabase-js": "^2.120.1",
+    "firebase": "^13.5.1",
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase-admin": "^14.7.0",
+    "firebase-tools": "^15.40.0",
     "vite": "^8.3.1"
   }
 }

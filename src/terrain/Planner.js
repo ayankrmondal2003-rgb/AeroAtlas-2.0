@@ -95,8 +95,7 @@ export class Planner {
   compute() {
     this.stopSim();
     const v = this.view;
-    const wps = this.waypoints;
-    if (wps.length < 2) {
+    if (this.waypoints.length < 2) {
       this.result = null;
       this.lastVerdict = null;
       v.setRoute(null);
@@ -104,79 +103,94 @@ export class Planner {
       this.app.hud.renderPlanner(this);
       return;
     }
-    const stops = [...wps];
-    if (this.returnToStart) stops.push(wps[0]);
-    const route = [];
-    const stopDist = [];
-    let failed = false;
     const t0 = performance.now();
-    for (let i = 0; i < stops.length - 1; i++) {
-      const [ax, ay] = this.cellOf(stops[i].x, stops[i].z);
-      const [bx, by] = this.cellOf(stops[i + 1].x, stops[i + 1].z);
-      const path = this.grid.find(ax, ay, bx, by, this.params);
-      if (!path) { failed = true; break; }
-      const pts = path.map(([cx, cy]) => this.cellXZ(cx, cy));
-      pts[0] = { x: stops[i].x, z: stops[i].z };
-      pts[pts.length - 1] = { x: stops[i + 1].x, z: stops[i + 1].z };
-      const smooth = chaikin(chaikin(pts));
-      if (route.length) smooth.shift();
-      route.push(...smooth);
-      stopDist.push(route.length - 1);
-    }
+    const r = this.solve(this.params);
     this.computeMs = performance.now() - t0;
-    if (failed) {
-      this.result = { failed: true };
+    this.result = r;
+    if (r.failed) {
       this.lastVerdict = 'nogo';
       v.setRoute(null);
       this.app.hud.renderPlanner(this);
       return;
     }
-    // dense resample for budget + profile (every ~4 m)
-    const samples = resample(route, 0.004, (x, z) => v.elevAt(x, z));
-    const stopAtD = [];
-    // map stop indices to distances (stops = waypoints 1..n, excluding the final return to start)
-    let acc = 0;
-    const cum = [0];
-    for (let i = 1; i < route.length; i++) { acc += Math.hypot(route[i].x - route[i - 1].x, route[i].z - route[i - 1].z) * 1000; cum.push(acc); }
-    stopDist.forEach((idx, i) => { if (!(this.returnToStart && i === stopDist.length - 1)) stopAtD.push(cum[idx]); });
-    const b = budget(samples, stopAtD, this.params);
-
-    // straight-line comparison
-    const direct = [];
-    for (let i = 0; i < stops.length - 1; i++) direct.push({ x: stops[i].x, z: stops[i].z });
-    direct.push({ x: stops.at(-1).x, z: stops.at(-1).z });
-    const dSamples = resample(direct, 0.004, (x, z) => v.elevAt(x, z));
-    let directMaxFine = 0;
-    for (const s of dSamples) directMaxFine = Math.max(directMaxFine, v.slopeAt(s.x, s.z) || 0);
-    let routeMaxFine = 0;
-    for (const s of samples) routeMaxFine = Math.max(routeMaxFine, v.slopeAt(s.x, s.z) || 0);
-    b.maxSlope = Math.max(b.maxSlope, 0);
-    b.fineMax = routeMaxFine;
-
-    const sun = this.sunWindow(b);
-
-    this.result = {
-      route, samples, stopAtD, budget: b, sun,
-      direct: { distance: dSamples.at(-1).d, maxFine: directMaxFine },
-    };
-    this.result.pnr = this.pointOfNoReturn(this.result);
-    this.result.shelter = this.shelterTime(this.result);
-    this.buildEvents(this.result);
-    // where the suit runs dry (null when the plan fits in the tank) and where the reserve starts
-    this.result.o2Out = this.findO2(this.result, this.params.o2CapKg);
-    this.result.reserveAt = this.findO2(this.result, this.params.o2CapKg - b.reserveKg);
-    this.result.verdict = this.judge(this.result);
-    const out = this.result.o2Out;
-    const lost = out ? samples.filter((s, i) => s.d >= out.d && (i % 3 === 0 || i === samples.length - 1)) : null;
+    const out = r.o2Out;
+    const lost = out ? r.samples.filter((s, i) => s.d >= out.d && (i % 3 === 0 || i === r.samples.length - 1)) : null;
     if (lost) lost.unshift({ x: out.x, z: out.z });
-    v.setRoute(route, direct, lost && lost.length > 1 ? lost : null);
+    v.setRoute(r.route, r.directLine, lost && lost.length > 1 ? lost : null);
     this.renderMarkers();
     const prev = this.lastVerdict;
-    this.lastVerdict = this.result.verdict.lvl;
+    this.lastVerdict = r.verdict.lvl;
     this.app.hud.renderPlanner(this);
     if (this.userEdit && this.lastVerdict === 'go' && prev !== 'go') { this.app.hud.banner('MARSWALK READY', 'go'); this.app.sound?.go(); }
     else if (this.userEdit && this.lastVerdict === 'nogo' && prev !== 'nogo') { this.app.hud.banner('NO-GO · REPLAN', 'nogo'); this.app.sound?.nogo(); }
     this.userEdit = false;
+  }
+
+  /**
+   * Solve and budget the current waypoints with the given parameters, with no side effects
+   * on the displayed route. Used by compute() and by route comparison.
+   */
+  solve(params = this.params) {
+    const saved = this.params;
+    this.params = params;
+    try {
+      const v = this.view;
+      const wps = this.waypoints;
+      const stops = [...wps];
+      if (this.returnToStart) stops.push(wps[0]);
+      const route = [];
+      const stopDist = [];
+      for (let i = 0; i < stops.length - 1; i++) {
+        const [ax, ay] = this.cellOf(stops[i].x, stops[i].z);
+        const [bx, by] = this.cellOf(stops[i + 1].x, stops[i + 1].z);
+        const path = this.grid.find(ax, ay, bx, by, params);
+        if (!path) return { failed: true, costMode: params.costMode || 'energy' };
+        const pts = path.map(([cx, cy]) => this.cellXZ(cx, cy));
+        pts[0] = { x: stops[i].x, z: stops[i].z };
+        pts[pts.length - 1] = { x: stops[i + 1].x, z: stops[i + 1].z };
+        const smooth = chaikin(chaikin(pts));
+        if (route.length) smooth.shift();
+        route.push(...smooth);
+        stopDist.push(route.length - 1);
+      }
+      // dense resample for budget + profile (every ~4 m)
+      const samples = resample(route, 0.004, (x, z) => v.elevAt(x, z));
+      const stopAtD = [];
+      // map stop indices to distances (stops = waypoints 1..n, excluding the final return to start)
+      let acc = 0;
+      const cum = [0];
+      for (let i = 1; i < route.length; i++) { acc += Math.hypot(route[i].x - route[i - 1].x, route[i].z - route[i - 1].z) * 1000; cum.push(acc); }
+      stopDist.forEach((idx, i) => { if (!(this.returnToStart && i === stopDist.length - 1)) stopAtD.push(cum[idx]); });
+      const b = budget(samples, stopAtD, params);
+
+      // straight-line comparison
+      const direct = [];
+      for (let i = 0; i < stops.length - 1; i++) direct.push({ x: stops[i].x, z: stops[i].z });
+      direct.push({ x: stops.at(-1).x, z: stops.at(-1).z });
+      const dSamples = resample(direct, 0.004, (x, z) => v.elevAt(x, z));
+      let directMaxFine = 0;
+      for (const s of dSamples) directMaxFine = Math.max(directMaxFine, v.slopeAt(s.x, s.z) || 0);
+      let routeMaxFine = 0;
+      for (const s of samples) routeMaxFine = Math.max(routeMaxFine, v.slopeAt(s.x, s.z) || 0);
+      b.maxSlope = Math.max(b.maxSlope, 0);
+      b.fineMax = routeMaxFine;
+
+      const r = {
+        route, samples, stopAtD, budget: b, sun: this.sunWindow(b), costMode: params.costMode || 'energy',
+        direct: { distance: dSamples.at(-1).d, maxFine: directMaxFine }, directLine: direct,
+      };
+      r.pnr = this.pointOfNoReturn(r);
+      r.shelter = this.shelterTime(r);
+      this.buildEvents(r);
+      // where the suit runs dry (null when the plan fits in the tank) and where the reserve starts
+      r.o2Out = this.findO2(r, params.o2CapKg);
+      r.reserveAt = this.findO2(r, params.o2CapKg - b.reserveKg);
+      r.verdict = this.judge(r);
+      this.app.solarShield?.attach(r);
+      return r;
+    } finally {
+      this.params = saved;
+    }
   }
 
   judge(r) {
@@ -252,6 +266,7 @@ export class Planner {
     if (!r || r.failed) return;
     r.sun = this.sunWindow(r.budget);
     r.verdict = this.judge(r);
+    this.app.solarShield?.attach(r);
     this.app.hud.renderPlanner(this);
   }
 
@@ -315,11 +330,13 @@ export class Planner {
     this.app.hud.simButton(true);
     this.app.sound?.lock();
     this.app.fpv?.onSimStart(this);
+    this.app.solarShield?.onSimStart(this.sim);
   }
 
   stopSim() {
     const had = !!this.sim;
     this.sim = null;
+    this.app.solarShield?.closeCard();
     if (this.evaItem) { this.evaItem.hiddenByUser = true; this.setEvaLook(false); }
     this.view.autoFollow = null;
     clearTimeout(this._mayday);
@@ -355,9 +372,9 @@ export class Planner {
   }
 
   /** distance along the route inside event e at fraction f of its duration */
-  distIn(e, f) {
+  distIn(e, f, r = this.result) {
     if (e.kind !== 'walk') return e.d0;
-    const tl = this.result.budget.timeline;
+    const tl = r.budget.timeline;
     const w0 = interp(tl, 'd', e.d0, 't');
     const w1 = interp(tl, 'd', e.d1, 't');
     return interp(tl, 't', w0 + (w1 - w0) * f, 'd');
@@ -369,7 +386,7 @@ export class Planner {
       if (e.o1 < level) continue;
       const f = e.o1 > e.o0 ? THREE.MathUtils.clamp((level - e.o0) / (e.o1 - e.o0), 0, 1) : 0;
       const t = e.t0 + (e.t1 - e.t0) * f;
-      const d = this.distIn(e, f);
+      const d = this.distIn(e, f, r);
       const s = sampleAt(r.samples, d);
       return { t, d, x: s.x, z: s.z, kind: e.kind };
     }
@@ -390,6 +407,7 @@ export class Planner {
     const s = this.sim, r = this.result;
     const hud = this.app.hud, snd = this.app.sound;
     if (s.dead) return; // frozen where the O₂ ran out until the plan changes or the sim is stopped
+    if (s.paused) return; // emergency-training decision pending
     const journalT = s.t;
     const journalO2 = s.state?.o2 || 0;
     s.t += dt * s.speed;
@@ -407,6 +425,7 @@ export class Planner {
       v.cam.target.z += (pos.z - v.cam.target.z) * Math.min(1, dt * 2.5);
     }
     s.state = st;
+    if (!dies && this.app.solarShield?.onSimTick(this, s, st, pos)) { hud.updateSim(this, s.t, st); return; }
     const journalDt = Math.max(0, Math.min(s.t, r.events.at(-1).t1) - Math.min(journalT, r.events.at(-1).t1));
     this.app.journal?.feed(pos, journalDt, `sim-${s.journalEpoch}`, this.params.rover ? 'rover' : 'EV1 playback',
       Math.max(0, this.params.o2CapKg - st.o2), this.params.o2CapKg,

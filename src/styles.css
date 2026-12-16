@@ -883,3 +883,72 @@ body.compact:not(.fpv) .panel.marswalk-planner { bottom: calc(108px + env(safe-a
 .marswalk-planner .planner-weather { width: 100%; margin: 0 0 16px; text-align: left; padding: 10px; border: 1px solid #705548; background: rgba(35,29,26,.85); }
 .planner-weather small { display: block; margin-top: 5px; color: var(--text-2); font-size: 11px; }
 .sw .btn { margin-top: 10px; }
+
+/* ---------------------------------------------------------------- AeroAtlas 2.0: Solar Shield, Mission Ops, Moon */
+.btn.planner-ops { width: 100%; margin-top: 8px; text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.btn.planner-ops small { font-size: 11px; color: var(--text-3); letter-spacing: .04em; text-transform: none; }
+.solar-shield { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--hud-faint); }
+.solar-shield .kv .v small { color: var(--text-3); }
+.ss-train { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--text-2); margin-top: 8px; }
+.unified { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line); border-left: 4px solid var(--text-3); border-radius: var(--radius-control); background: rgba(0,0,0,.18); }
+.unified.go { border-left-color: var(--good); }
+.unified.caution { border-left-color: var(--warning); }
+.unified.nogo { border-left-color: var(--critical); }
+.unified.unknown { border-left-color: #8a8aa8; }
+.unified-h { font-size: 11px; letter-spacing: .2em; color: var(--text-3); }
+.unified-h b { margin-left: 6px; font-size: 14px; letter-spacing: .1em; color: var(--text); }
+.unified ul { margin: 6px 0 0; padding-left: 16px; font-size: 12.5px; color: var(--text-2); }
+.unified li .src { font-family: var(--mono); font-size: 10px; color: var(--text-3); text-transform: uppercase; margin-right: 4px; }
+.unified li.r-nogo { color: #ffb0b0; }
+.unified li.r-caution { color: #ffd98a; }
+.unified li.r-unknown { color: #c3c3e0; }
+.training-card { position: fixed; z-index: 14; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, 92vw); padding: 18px 20px;
+  background: var(--panel-solid); border: 1px solid var(--critical); box-shadow: 0 0 40px rgba(208,59,59,.35); border-radius: var(--radius-panel); }
+.training-card h3 { margin: 0 0 6px; font-size: 14px; letter-spacing: .2em; color: #ff7b7b; }
+.training-card p, .training-card li { color: var(--text-2); font-size: 13px; }
+.modal-card:has(.ops-tabs) { width: min(1080px, 96vw); }
+.ops-mode { font-size: 13px; }
+.ops-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0; border-bottom: 1px solid var(--line); }
+.ops-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text-3); padding: 6px 10px; cursor: pointer; font: 600 12px var(--ui); letter-spacing: .16em; }
+.ops-tabs button.on { color: var(--hud-hi); border-bottom-color: var(--hud); }
+.ops-tabs button:focus-visible { outline: 2px solid var(--hud-hi); }
+.ops-table td.cur { background: rgba(223,146,123,.08); }
+.ops-table tr.archived td { opacity: .55; }
+.ops-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.ops-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.ops-row input, .ops-login input, .moon-side input[type=number] { background: rgba(0,0,0,.3); border: 1px solid var(--line); color: var(--text); padding: 5px 8px; border-radius: var(--radius-control); font: 13px var(--ui); }
+.ops-row input { flex: 1 1 220px; }
+.ops-login { display: grid; gap: 6px; max-width: 320px; }
+.ops-status { min-height: 1.4em; font-size: 12.5px; color: var(--data); margin: 4px 0; }
+.ops-status.bad, .modal .bad { color: #ff8a8a; }
+.ops-locked { padding: 10px 12px; border: 1px dashed var(--line); color: var(--text-2); font-size: 13px; margin-top: 10px; }
+.ops-plan-badge { font-size: 20px; color: var(--hud-hi); margin-bottom: 8px; }
+.tag.demo { color: var(--warning); border-color: var(--warning); }
+.vd { font-family: var(--mono); font-size: 12px; }
+.vd.nogo, .vd.u-NO-GO { color: #ff7b7b; }
+.vd.caution, .vd.u-CAUTION { color: var(--warning); }
+.vd.go, .vd.u-READY { color: #7ff07f; }
+.vd.u-UNKNOWN { color: #c3c3e0; }
+.moon-wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr); gap: 16px; }
+.moon-wrap canvas { width: 100%; height: auto; image-rendering: auto; cursor: crosshair; border: 1px solid var(--line); background: #000; }
+body.compact .moon-wrap { grid-template-columns: 1fr; }
+
+/* ---------- Moon (AeroAtlas 2.0) ---------- */
+.crumbs button.world { color: var(--data); }
+.crumbs button.world:hover { color: var(--hud-hi); }
+.polar-map { display: block; width: 100%; max-width: 260px; margin: 4px auto 10px; }
+.polar-map .pm-bg { fill: rgba(140, 150, 170, .06); stroke: rgba(160, 175, 200, .25); }
+.polar-map .pm-ring { fill: none; stroke: rgba(160, 175, 200, .22); stroke-dasharray: 2 3; }
+.polar-map .pm-ax { stroke: rgba(160, 175, 200, .16); }
+.polar-map .pm-t { fill: var(--text-3); font: 9px var(--mono, monospace); }
+.polar-map .pm-pole { fill: var(--text-2, #ccc); }
+.polar-map .pm-site { cursor: pointer; }
+.polar-map .pm-site rect { fill: rgba(95, 212, 255, .25); stroke: var(--data); stroke-width: 1; }
+.polar-map .pm-site.on rect { fill: rgba(95, 212, 255, .7); stroke: #fff; }
+.polar-map .pm-site:hover rect, .polar-map .pm-site:focus rect { fill: rgba(95, 212, 255, .55); }
+.polar-map .pm-n { fill: var(--data); font: 600 9px var(--mono, monospace); }
+#mn-pick .v.warn, #mn-sun-note b.warn { color: var(--warning); }
+#mn-pick .v.bad { color: var(--critical); }
+.moonwalk .visor { background: radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, .55) 100%); }
+/* Mars clocks mean nothing on the Moon */
+body.world-moon .telemetry, body.world-solar .telemetry { visibility: hidden; }

@@ -13,9 +13,11 @@ function dataVersion(dir = 'public/data') {
 }
 
 // Relative base so the build works from any sub-path (Render, GitHub Pages, a USB stick).
-export default defineConfig({
+// In the dev server the version is taken once per page load instead, so data rebaked while the
+// server is running (scripts/build_*.py) shows up on the next reload, not after a restart.
+export default defineConfig(({ command }) => ({
   base: './',
-  define: { __DATA_V__: JSON.stringify(dataVersion()) },
+  define: { __DATA_V__: command === 'serve' ? '(globalThis.__aaDataV ||= "dev" + Date.now().toString(36))' : JSON.stringify(dataVersion()) },
   build: { chunkSizeWarningLimit: 1500, assetsInlineLimit: 0 },
   server: { host: true },
-});
+}));
