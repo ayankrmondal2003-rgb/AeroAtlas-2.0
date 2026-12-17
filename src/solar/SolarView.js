@@ -101,12 +101,13 @@ export class SolarView {
       if (b.rings) tilt.add(this.ring(r * b.rings[0], r * b.rings[1], ringTex));
       if (!b.parent) s.add(pivot);
       this.meshes.push(mesh);
-      this.bodies.set(b.id, { ...b, r, pivot, tilt, mesh, pos: pivot.position, spin: Math.random() * 6 });
+      this.bodies.set(b.id, { ...b, r, pivot, tiltGroup: tilt, mesh, pos: pivot.position, spin: Math.random() * 6 }); // b.tilt stays the angle in degrees
     });
     // the Moon rides on Earth's pivot (without Earth's tilt)
     const earth = this.bodies.get('earth'), moon = this.bodies.get('moon');
     earth.pivot.add(moon.pivot);
-    earth.pivot.add(this.circle(MOON_DIST, 0x8fa3b8, 0.35));
+    // explorable, so its orbit is drawn like Mars's: orange
+    earth.pivot.add(this.circle(MOON_DIST, 0xff8a3d, 0.75));
     s.add(this.glow());
 
     this.orbitLines = new THREE.Group();
@@ -196,7 +197,7 @@ export class SolarView {
         className: b.explorable ? 'active' : b.id === 'sun' ? 'fiction' : 'locked',
         html: `<div class="dot"></div><div class="lb">${b.name}<small>${sub}</small></div><div class="card">${card}</div>`,
         world: new THREE.Vector3(), onClick: () => this.onBody(b.id),
-        occlude: (item) => this.behindSun(item.world), priority: b.explorable ? 8 : b.id === 'sun' ? 6 : 4,
+        occlude: (item) => this.behindSun(item.world), priority: b.id === 'mars' ? 9 : b.explorable ? 8 : b.id === 'sun' ? 6 : 4, // Mars keeps its name if it overlaps the Moon's
       });
       it.body = b;
       this.labelItems.push(it);
@@ -290,8 +291,6 @@ export class SolarView {
       const b = it.body;
       this.worldPos(b.id, it.world);
       it.world.y += b.r * 1.15;
-      // the Moon's label only once Earth is close enough for the two to separate
-      it.hiddenByUser = b.parent ? this.cam.dist > 22 && this.focus !== 'moon' : false;
     }
   }
 
