@@ -1,0 +1,1280 @@
+{
+ "version": 1,
+ "lines": {
+  "bn-1xtorw25j1q": {
+   "lang": "bn",
+   "file": "bn/bn-1xtorw25j1q.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 152
+  },
+  "bn-1cvm503hly9": {
+   "lang": "bn",
+   "file": "bn/bn-1cvm503hly9.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 165
+  },
+  "bn-2858rgpw5qd": {
+   "lang": "bn",
+   "file": "bn/bn-2858rgpw5qd.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 238
+  },
+  "bn-1ucj6j6cagd": {
+   "lang": "bn",
+   "file": "bn/bn-1ucj6j6cagd.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 191
+  },
+  "bn-9q5oj0ktu4": {
+   "lang": "bn",
+   "file": "bn/bn-9q5oj0ktu4.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 222
+  },
+  "bn-t9gfqrc0dq": {
+   "lang": "bn",
+   "file": "bn/bn-t9gfqrc0dq.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 77
+  },
+  "bn-1iavgnqjaf0": {
+   "lang": "bn",
+   "file": "bn/bn-1iavgnqjaf0.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 179
+  },
+  "bn-22cmnqaop61": {
+   "lang": "bn",
+   "file": "bn/bn-22cmnqaop61.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 151
+  },
+  "bn-stdxgspnaz": {
+   "lang": "bn",
+   "file": "bn/bn-stdxgspnaz.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 82
+  },
+  "bn-fa803b90ne": {
+   "lang": "bn",
+   "file": "bn/bn-fa803b90ne.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 150
+  },
+  "bn-g6t1wjwmdl": {
+   "lang": "bn",
+   "file": "bn/bn-g6t1wjwmdl.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 160
+  },
+  "bn-b5gjb8562o": {
+   "lang": "bn",
+   "file": "bn/bn-b5gjb8562o.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 189
+  },
+  "bn-20b35mxlrk6": {
+   "lang": "bn",
+   "file": "bn/bn-20b35mxlrk6.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 144
+  },
+  "bn-15dti8dlqlg": {
+   "lang": "bn",
+   "file": "bn/bn-15dti8dlqlg.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 153
+  },
+  "bn-28djglm9rl9": {
+   "lang": "bn",
+   "file": "bn/bn-28djglm9rl9.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 117
+  },
+  "bn-2c457vqgv2z": {
+   "lang": "bn",
+   "file": "bn/bn-2c457vqgv2z.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 113
+  },
+  "bn-28fyu02svpo": {
+   "lang": "bn",
+   "file": "bn/bn-28fyu02svpo.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 186
+  },
+  "bn-13pcj7z6rl8": {
+   "lang": "bn",
+   "file": "bn/bn-13pcj7z6rl8.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 165
+  },
+  "bn-1hkldzbl4q2": {
+   "lang": "bn",
+   "file": "bn/bn-1hkldzbl4q2.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 181
+  },
+  "bn-1jtj6y3k2ri": {
+   "lang": "bn",
+   "file": "bn/bn-1jtj6y3k2ri.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 108
+  },
+  "bn-205w1qtr8oa": {
+   "lang": "bn",
+   "file": "bn/bn-205w1qtr8oa.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 193
+  },
+  "bn-1wxv63dtv8b": {
+   "lang": "bn",
+   "file": "bn/bn-1wxv63dtv8b.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 168
+  },
+  "bn-25ctjf4rxj9": {
+   "lang": "bn",
+   "file": "bn/bn-25ctjf4rxj9.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 16
+  },
+  "bn-txkml2qf9s": {
+   "lang": "bn",
+   "file": "bn/bn-txkml2qf9s.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 50
+  },
+  "bn-17uhyi7oe84": {
+   "lang": "bn",
+   "file": "bn/bn-17uhyi7oe84.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 89
+  },
+  "bn-1nvz9w2u8en": {
+   "lang": "bn",
+   "file": "bn/bn-1nvz9w2u8en.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 124
+  },
+  "bn-28pkva975vt": {
+   "lang": "bn",
+   "file": "bn/bn-28pkva975vt.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 94
+  },
+  "bn-1xjusivx7l8": {
+   "lang": "bn",
+   "file": "bn/bn-1xjusivx7l8.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 112
+  },
+  "bn-wglxx3uufq": {
+   "lang": "bn",
+   "file": "bn/bn-wglxx3uufq.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 180
+  },
+  "bn-zvng07y6js": {
+   "lang": "bn",
+   "file": "bn/bn-zvng07y6js.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 121
+  },
+  "bn-5p7dqiv650": {
+   "lang": "bn",
+   "file": "bn/bn-5p7dqiv650.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 147
+  },
+  "bn-yzlofe5n5t": {
+   "lang": "bn",
+   "file": "bn/bn-yzlofe5n5t.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 119
+  },
+  "bn-1ycwfr8ziqu": {
+   "lang": "bn",
+   "file": "bn/bn-1ycwfr8ziqu.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 11
+  },
+  "bn-2a1lkwhsdkb": {
+   "lang": "bn",
+   "file": "bn/bn-2a1lkwhsdkb.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 23
+  },
+  "bn-2ev66vtfdb8": {
+   "lang": "bn",
+   "file": "bn/bn-2ev66vtfdb8.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 65
+  },
+  "bn-212zobooets": {
+   "lang": "bn",
+   "file": "bn/bn-212zobooets.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 95
+  },
+  "bn-pq5lbtxxjq": {
+   "lang": "bn",
+   "file": "bn/bn-pq5lbtxxjq.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 145
+  },
+  "bn-mqc3hyjqi8": {
+   "lang": "bn",
+   "file": "bn/bn-mqc3hyjqi8.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 95
+  },
+  "hi-28pmttakik": {
+   "lang": "hi",
+   "file": "hi/hi-28pmttakik.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 151
+  },
+  "hi-wgtv1eq3jh": {
+   "lang": "hi",
+   "file": "hi/hi-wgtv1eq3jh.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 185
+  },
+  "hi-hz0meviuui": {
+   "lang": "hi",
+   "file": "hi/hi-hz0meviuui.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 252
+  },
+  "hi-8ri9xqsqtn": {
+   "lang": "hi",
+   "file": "hi/hi-8ri9xqsqtn.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 205
+  },
+  "hi-1x5pyztjc8s": {
+   "lang": "hi",
+   "file": "hi/hi-1x5pyztjc8s.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 236
+  },
+  "hi-1wqp7jaczrq": {
+   "lang": "hi",
+   "file": "hi/hi-1wqp7jaczrq.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 91
+  },
+  "hi-ts4tgrqlwn": {
+   "lang": "hi",
+   "file": "hi/hi-ts4tgrqlwn.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 187
+  },
+  "hi-8xps06mrst": {
+   "lang": "hi",
+   "file": "hi/hi-8xps06mrst.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 176
+  },
+  "hi-1v287nuhxq0": {
+   "lang": "hi",
+   "file": "hi/hi-1v287nuhxq0.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 75
+  },
+  "hi-2g1qoe3uku": {
+   "lang": "hi",
+   "file": "hi/hi-2g1qoe3uku.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 162
+  },
+  "hi-2g7foo7v47r": {
+   "lang": "hi",
+   "file": "hi/hi-2g7foo7v47r.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 185
+  },
+  "hi-13iw1oz65ih": {
+   "lang": "hi",
+   "file": "hi/hi-13iw1oz65ih.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 216
+  },
+  "hi-2z3s6wvovy": {
+   "lang": "hi",
+   "file": "hi/hi-2z3s6wvovy.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 155
+  },
+  "hi-16cn3mm4xoo": {
+   "lang": "hi",
+   "file": "hi/hi-16cn3mm4xoo.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 154
+  },
+  "hi-jafizcqc33": {
+   "lang": "hi",
+   "file": "hi/hi-jafizcqc33.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 117
+  },
+  "hi-1ideep0d8ac": {
+   "lang": "hi",
+   "file": "hi/hi-1ideep0d8ac.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 121
+  },
+  "hi-utbel4uods": {
+   "lang": "hi",
+   "file": "hi/hi-utbel4uods.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 181
+  },
+  "hi-1plm4qlq0zo": {
+   "lang": "hi",
+   "file": "hi/hi-1plm4qlq0zo.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 174
+  },
+  "hi-29l1z9tbpfg": {
+   "lang": "hi",
+   "file": "hi/hi-29l1z9tbpfg.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 208
+  },
+  "hi-1qf3fupou2w": {
+   "lang": "hi",
+   "file": "hi/hi-1qf3fupou2w.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 97
+  },
+  "hi-5v53kzl6eg": {
+   "lang": "hi",
+   "file": "hi/hi-5v53kzl6eg.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 210
+  },
+  "hi-63mq7d0jc4": {
+   "lang": "hi",
+   "file": "hi/hi-63mq7d0jc4.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 172
+  },
+  "hi-1iwxddsonb8": {
+   "lang": "hi",
+   "file": "hi/hi-1iwxddsonb8.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 15
+  },
+  "hi-25rdhnzzhvd": {
+   "lang": "hi",
+   "file": "hi/hi-25rdhnzzhvd.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 60
+  },
+  "hi-1cvwvxn35mv": {
+   "lang": "hi",
+   "file": "hi/hi-1cvwvxn35mv.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 88
+  },
+  "hi-1x496rxwf5o": {
+   "lang": "hi",
+   "file": "hi/hi-1x496rxwf5o.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 133
+  },
+  "hi-1ei8k628ixj": {
+   "lang": "hi",
+   "file": "hi/hi-1ei8k628ixj.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 99
+  },
+  "hi-22vyqmymynt": {
+   "lang": "hi",
+   "file": "hi/hi-22vyqmymynt.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 111
+  },
+  "hi-1d47417d0zo": {
+   "lang": "hi",
+   "file": "hi/hi-1d47417d0zo.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 183
+  },
+  "hi-28ld8xfskyv": {
+   "lang": "hi",
+   "file": "hi/hi-28ld8xfskyv.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 128
+  },
+  "hi-6ome28wqp1": {
+   "lang": "hi",
+   "file": "hi/hi-6ome28wqp1.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 145
+  },
+  "hi-6ilzly6ikq": {
+   "lang": "hi",
+   "file": "hi/hi-6ilzly6ikq.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 135
+  },
+  "hi-1m1kx96xa6c": {
+   "lang": "hi",
+   "file": "hi/hi-1m1kx96xa6c.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 11
+  },
+  "hi-13czivlqsm1": {
+   "lang": "hi",
+   "file": "hi/hi-13czivlqsm1.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 24
+  },
+  "hi-2dcfskhrl6a": {
+   "lang": "hi",
+   "file": "hi/hi-2dcfskhrl6a.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 71
+  },
+  "hi-2chw8qctbey": {
+   "lang": "hi",
+   "file": "hi/hi-2chw8qctbey.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 113
+  },
+  "hi-enpqkiih7k": {
+   "lang": "hi",
+   "file": "hi/hi-enpqkiih7k.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 125
+  },
+  "hi-1yg9521kcbu": {
+   "lang": "hi",
+   "file": "hi/hi-1yg9521kcbu.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 91
+  },
+  "en-18dam4g1vvy": {
+   "lang": "en",
+   "file": "en/en-18dam4g1vvy.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 159
+  },
+  "en-13pemmaeirr": {
+   "lang": "en",
+   "file": "en/en-13pemmaeirr.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 186
+  },
+  "en-d3y1p13hly": {
+   "lang": "en",
+   "file": "en/en-d3y1p13hly.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 214
+  },
+  "en-5lfqtyqndy": {
+   "lang": "en",
+   "file": "en/en-5lfqtyqndy.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 212
+  },
+  "en-jzmon4dz79": {
+   "lang": "en",
+   "file": "en/en-jzmon4dz79.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 237
+  },
+  "en-z1w9jtnmlm": {
+   "lang": "en",
+   "file": "en/en-z1w9jtnmlm.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 113
+  },
+  "en-28ila4kogcg": {
+   "lang": "en",
+   "file": "en/en-28ila4kogcg.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 186
+  },
+  "en-1xt1djzbmbp": {
+   "lang": "en",
+   "file": "en/en-1xt1djzbmbp.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 201
+  },
+  "en-3y4q9z8ayk": {
+   "lang": "en",
+   "file": "en/en-3y4q9z8ayk.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 77
+  },
+  "en-tvm6yk8563": {
+   "lang": "en",
+   "file": "en/en-tvm6yk8563.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 177
+  },
+  "en-20lhi3c4e3b": {
+   "lang": "en",
+   "file": "en/en-20lhi3c4e3b.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 166
+  },
+  "en-nt41lad6uc": {
+   "lang": "en",
+   "file": "en/en-nt41lad6uc.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 200
+  },
+  "en-2236suyfok6": {
+   "lang": "en",
+   "file": "en/en-2236suyfok6.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 166
+  },
+  "en-17f3q81q9bj": {
+   "lang": "en",
+   "file": "en/en-17f3q81q9bj.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 170
+  },
+  "en-1sq124lq63g": {
+   "lang": "en",
+   "file": "en/en-1sq124lq63g.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 138
+  },
+  "en-1nnigfotb1o": {
+   "lang": "en",
+   "file": "en/en-1nnigfotb1o.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 104
+  },
+  "en-v72186kmti": {
+   "lang": "en",
+   "file": "en/en-v72186kmti.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 177
+  },
+  "en-1vqqxr3we5k": {
+   "lang": "en",
+   "file": "en/en-1vqqxr3we5k.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 187
+  },
+  "en-hagxtcx6je": {
+   "lang": "en",
+   "file": "en/en-hagxtcx6je.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 190
+  },
+  "en-ixcggw0lp2": {
+   "lang": "en",
+   "file": "en/en-ixcggw0lp2.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 112
+  },
+  "en-iczeek88bz": {
+   "lang": "en",
+   "file": "en/en-iczeek88bz.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 185
+  },
+  "en-1u78obfbfz9": {
+   "lang": "en",
+   "file": "en/en-1u78obfbfz9.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 170
+  },
+  "en-20xjmsasvmr": {
+   "lang": "en",
+   "file": "en/en-20xjmsasvmr.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 11
+  },
+  "en-va0iebt8oa": {
+   "lang": "en",
+   "file": "en/en-va0iebt8oa.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 56
+  },
+  "en-28lm6bjs1l6": {
+   "lang": "en",
+   "file": "en/en-28lm6bjs1l6.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 86
+  },
+  "en-1f5mrrk2nhi": {
+   "lang": "en",
+   "file": "en/en-1f5mrrk2nhi.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 126
+  },
+  "en-11ectckdn82": {
+   "lang": "en",
+   "file": "en/en-11ectckdn82.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 99
+  },
+  "en-1zo1y83pud8": {
+   "lang": "en",
+   "file": "en/en-1zo1y83pud8.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 123
+  },
+  "en-11s1fwckrn6": {
+   "lang": "en",
+   "file": "en/en-11s1fwckrn6.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 180
+  },
+  "en-15kv7nbbvtm": {
+   "lang": "en",
+   "file": "en/en-15kv7nbbvtm.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 127
+  },
+  "en-27loi80mljl": {
+   "lang": "en",
+   "file": "en/en-27loi80mljl.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 172
+  },
+  "en-1lxyc7ui9ly": {
+   "lang": "en",
+   "file": "en/en-1lxyc7ui9ly.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 133
+  },
+  "en-tpff3993lo": {
+   "lang": "en",
+   "file": "en/en-tpff3993lo.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 14
+  },
+  "en-1ewlcztzpkp": {
+   "lang": "en",
+   "file": "en/en-1ewlcztzpkp.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 23
+  },
+  "en-1gyvgsey1jf": {
+   "lang": "en",
+   "file": "en/en-1gyvgsey1jf.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 80
+  },
+  "en-poynf7itlf": {
+   "lang": "en",
+   "file": "en/en-poynf7itlf.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 96
+  },
+  "en-1z7a5prjf2h": {
+   "lang": "en",
+   "file": "en/en-1z7a5prjf2h.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 140
+  },
+  "en-1zrj0jf6rac": {
+   "lang": "en",
+   "file": "en/en-1zrj0jf6rac.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 106
+  },
+  "en-27vjrslojil": {
+   "lang": "en",
+   "file": "en/en-27vjrslojil.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 14
+  },
+  "en-15ocsugy0yp": {
+   "lang": "en",
+   "file": "en/en-15ocsugy0yp.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 84
+  },
+  "en-117iaz605ow": {
+   "lang": "en",
+   "file": "en/en-117iaz605ow.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 113
+  },
+  "en-20twqxhhpj": {
+   "lang": "en",
+   "file": "en/en-20twqxhhpj.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 13
+  },
+  "en-od8ojcbikh": {
+   "lang": "en",
+   "file": "en/en-od8ojcbikh.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 28
+  },
+  "en-1e3hyhmti83": {
+   "lang": "en",
+   "file": "en/en-1e3hyhmti83.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 107
+  },
+  "en-20dl4y06spr": {
+   "lang": "en",
+   "file": "en/en-20dl4y06spr.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 126
+  },
+  "en-fd0f82vx2s": {
+   "lang": "en",
+   "file": "en/en-fd0f82vx2s.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 13
+  },
+  "en-lunew5i4z8": {
+   "lang": "en",
+   "file": "en/en-lunew5i4z8.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 28
+  },
+  "en-1115x0ojpfg": {
+   "lang": "en",
+   "file": "en/en-1115x0ojpfg.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 92
+  },
+  "en-21jhq2ztark": {
+   "lang": "en",
+   "file": "en/en-21jhq2ztark.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 105
+  },
+  "en-22l473511j1": {
+   "lang": "en",
+   "file": "en/en-22l473511j1.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 15
+  },
+  "en-zenh5b8ht9": {
+   "lang": "en",
+   "file": "en/en-zenh5b8ht9.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 63
+  },
+  "en-guk9d8oo5d": {
+   "lang": "en",
+   "file": "en/en-guk9d8oo5d.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 102
+  },
+  "en-8lqt8hdwlk": {
+   "lang": "en",
+   "file": "en/en-8lqt8hdwlk.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 88
+  },
+  "en-174cyqakc3w": {
+   "lang": "en",
+   "file": "en/en-174cyqakc3w.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 14
+  },
+  "en-1xtj7vestt5": {
+   "lang": "en",
+   "file": "en/en-1xtj7vestt5.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 29
+  },
+  "en-tb1q0watod": {
+   "lang": "en",
+   "file": "en/en-tb1q0watod.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 63
+  },
+  "en-12nogum54sz": {
+   "lang": "en",
+   "file": "en/en-12nogum54sz.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 95
+  },
+  "en-17lgcoggmo8": {
+   "lang": "en",
+   "file": "en/en-17lgcoggmo8.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 55
+  },
+  "en-1c4g2vyllia": {
+   "lang": "en",
+   "file": "en/en-1c4g2vyllia.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 103
+  },
+  "en-o7gtxwi6ri": {
+   "lang": "en",
+   "file": "en/en-o7gtxwi6ri.mp3",
+   "voice": "en-IN-NeerjaNeural",
+   "provider": "azure",
+   "chars": 139
+  },
+  "hi-zxrpzmy1gx": {
+   "lang": "hi",
+   "file": "hi/hi-zxrpzmy1gx.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 13
+  },
+  "hi-mixbm8naoa": {
+   "lang": "hi",
+   "file": "hi/hi-mixbm8naoa.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 86
+  },
+  "hi-2euwcksxk4w": {
+   "lang": "hi",
+   "file": "hi/hi-2euwcksxk4w.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 108
+  },
+  "hi-22jlaljtszh": {
+   "lang": "hi",
+   "file": "hi/hi-22jlaljtszh.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 10
+  },
+  "hi-1c1qq4u92u8": {
+   "lang": "hi",
+   "file": "hi/hi-1c1qq4u92u8.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 24
+  },
+  "hi-262y83jbq3p": {
+   "lang": "hi",
+   "file": "hi/hi-262y83jbq3p.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 104
+  },
+  "hi-2150gcueadu": {
+   "lang": "hi",
+   "file": "hi/hi-2150gcueadu.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 144
+  },
+  "hi-bh2m3n40gb": {
+   "lang": "hi",
+   "file": "hi/hi-bh2m3n40gb.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 11
+  },
+  "hi-2bjwqyiaha": {
+   "lang": "hi",
+   "file": "hi/hi-2bjwqyiaha.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 25
+  },
+  "hi-1r4z3oqmt5r": {
+   "lang": "hi",
+   "file": "hi/hi-1r4z3oqmt5r.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 90
+  },
+  "hi-1pzqru2eusd": {
+   "lang": "hi",
+   "file": "hi/hi-1pzqru2eusd.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 93
+  },
+  "hi-2aylmi7hkfr": {
+   "lang": "hi",
+   "file": "hi/hi-2aylmi7hkfr.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 11
+  },
+  "hi-2engv7h0glb": {
+   "lang": "hi",
+   "file": "hi/hi-2engv7h0glb.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 60
+  },
+  "hi-lduv40i4ae": {
+   "lang": "hi",
+   "file": "hi/hi-lduv40i4ae.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 89
+  },
+  "hi-21dvn0utl7j": {
+   "lang": "hi",
+   "file": "hi/hi-21dvn0utl7j.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 83
+  },
+  "hi-1ln7ga9mox9": {
+   "lang": "hi",
+   "file": "hi/hi-1ln7ga9mox9.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 10
+  },
+  "hi-1zri1j396js": {
+   "lang": "hi",
+   "file": "hi/hi-1zri1j396js.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 32
+  },
+  "hi-11w4hyr2fe2": {
+   "lang": "hi",
+   "file": "hi/hi-11w4hyr2fe2.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 74
+  },
+  "hi-1t77fs6m6dd": {
+   "lang": "hi",
+   "file": "hi/hi-1t77fs6m6dd.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 91
+  },
+  "hi-2xhpp8mm41": {
+   "lang": "hi",
+   "file": "hi/hi-2xhpp8mm41.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 51
+  },
+  "hi-22rs0nd2n3o": {
+   "lang": "hi",
+   "file": "hi/hi-22rs0nd2n3o.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 104
+  },
+  "hi-ncfaihxib5": {
+   "lang": "hi",
+   "file": "hi/hi-ncfaihxib5.mp3",
+   "voice": "hi-IN-SwaraNeural",
+   "provider": "azure",
+   "chars": 135
+  },
+  "bn-1y03u555bz6": {
+   "lang": "bn",
+   "file": "bn/bn-1y03u555bz6.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 14
+  },
+  "bn-1wl4t2lv8lv": {
+   "lang": "bn",
+   "file": "bn/bn-1wl4t2lv8lv.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 85
+  },
+  "bn-8ztzcemrpk": {
+   "lang": "bn",
+   "file": "bn/bn-8ztzcemrpk.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 124
+  },
+  "bn-28jmfrz119a": {
+   "lang": "bn",
+   "file": "bn/bn-28jmfrz119a.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 13
+  },
+  "bn-a70peum9ee": {
+   "lang": "bn",
+   "file": "bn/bn-a70peum9ee.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 23
+  },
+  "bn-ndflk5gpj6": {
+   "lang": "bn",
+   "file": "bn/bn-ndflk5gpj6.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 94
+  },
+  "bn-fprq4umnsh": {
+   "lang": "bn",
+   "file": "bn/bn-fprq4umnsh.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 120
+  },
+  "bn-1r27bng24qw": {
+   "lang": "bn",
+   "file": "bn/bn-1r27bng24qw.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 16
+  },
+  "bn-1i0kupdbnsi": {
+   "lang": "bn",
+   "file": "bn/bn-1i0kupdbnsi.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 23
+  },
+  "bn-k6rpqhv7cw": {
+   "lang": "bn",
+   "file": "bn/bn-k6rpqhv7cw.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 67
+  },
+  "bn-1n6c0v8b11m": {
+   "lang": "bn",
+   "file": "bn/bn-1n6c0v8b11m.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 82
+  },
+  "bn-9gt23u3mu": {
+   "lang": "bn",
+   "file": "bn/bn-9gt23u3mu.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 14
+  },
+  "bn-9ys1o32ym0": {
+   "lang": "bn",
+   "file": "bn/bn-9ys1o32ym0.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 50
+  },
+  "bn-y26q9p80ne": {
+   "lang": "bn",
+   "file": "bn/bn-y26q9p80ne.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 83
+  },
+  "bn-t4wc0b4r8o": {
+   "lang": "bn",
+   "file": "bn/bn-t4wc0b4r8o.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 77
+  },
+  "bn-ht6rekdilv": {
+   "lang": "bn",
+   "file": "bn/bn-ht6rekdilv.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 14
+  },
+  "bn-2bvaqybfxhs": {
+   "lang": "bn",
+   "file": "bn/bn-2bvaqybfxhs.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 24
+  },
+  "bn-lq7mndfrwq": {
+   "lang": "bn",
+   "file": "bn/bn-lq7mndfrwq.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 75
+  },
+  "bn-seyu8pqruf": {
+   "lang": "bn",
+   "file": "bn/bn-seyu8pqruf.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 79
+  },
+  "bn-1ayg7uk4xzb": {
+   "lang": "bn",
+   "file": "bn/bn-1ayg7uk4xzb.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 40
+  },
+  "bn-dpkge653to": {
+   "lang": "bn",
+   "file": "bn/bn-dpkge653to.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 94
+  },
+  "bn-27cgns3sk9g": {
+   "lang": "bn",
+   "file": "bn/bn-27cgns3sk9g.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 123
+  }
+ },
+ "voices": {
+  "bn": {
+   "provider": "azure",
+   "voice": "bn-IN-TanishaaNeural"
+  },
+  "hi": {
+   "provider": "azure",
+   "voice": "hi-IN-SwaraNeural"
+  },
+  "en": {
+   "provider": "azure",
+   "voice": "en-IN-NeerjaNeural"
+  }
+ },
+ "generated": "2026-12-17T12:36:15.961Z"
+}

@@ -97,6 +97,7 @@ export class Director {
   async start() {
     const a = this.app;
     if (this.running || a.mode === 'boot') return;
+    if (a.story?.running) a.story.stop();
     this.running = true;
     this.snapshot();
     a.planner.params.rover = false; // the script narrates the default loop on foot

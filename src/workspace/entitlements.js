@@ -13,6 +13,7 @@ export const FEATURES = Object.freeze({
   workspace: 'Shared institutional workspace',
   training: 'Emergency training scenarios',
   instructorTools: 'Instructor tools',
+  storyTour: 'Story mode for schools (narrated tour, quizzes)',
 });
 
 export const PLANS = Object.freeze({

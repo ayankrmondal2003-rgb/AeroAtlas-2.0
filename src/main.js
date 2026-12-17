@@ -7,6 +7,7 @@ import { fetchSpaceWeather } from './lib/spaceweather.js';
 import { detectTier, checkGPU, Governor, isTouchDevice } from './core/quality.js';
 import { Crossfade, Streaks } from './core/Crossfade.js';
 import { Director } from './core/Director.js';
+import { StoryTour } from './story/StoryTour.js';
 import { OrbitView } from './orbit/OrbitView.js';
 import { TerrainView } from './terrain/TerrainView.js';
 import { Planner } from './terrain/Planner.js';
@@ -45,6 +46,7 @@ class App {
     this.crossfade = new Crossfade(this.renderer);
     this.streaks = new Streaks(document.getElementById('fx'));
     this.director = new Director(this);
+    this.story = new StoryTour(this);
     this.sound = new Sound();
     this.hud = new Hud(this);
     this.mode = 'boot';
@@ -197,6 +199,7 @@ class App {
     this.spaceWeather = null;
     fetchSpaceWeather().then((sw) => { this.spaceWeather = sw; this.hud.spaceWeatherChanged(); });
     if (new URLSearchParams(location.search).has('autopilot')) setTimeout(() => this.director.start(), 1200);
+    if (new URLSearchParams(location.search).has('story')) setTimeout(() => this.story.start(0), 1200);
   }
 
   setActive(view, mode) {
@@ -489,8 +492,9 @@ class App {
   onKey(e) {
     const k = e.key.toLowerCase();
     if (k === ' ' && (this.fpv?.active || this.moon?.walk?.active)) e.preventDefault(); // boost: no page scroll or button press
-    if (k === 'c') { if (this.mode !== 'moon' && this.mode !== 'solar') this.director.toggle(); return; }
+    if (k === 'c') { if (this.mode !== 'moon' && this.mode !== 'solar' && !this.story.running) this.director.toggle(); return; }
     if (k === 'escape' && this.director.running) { this.director.interrupt(); return; }
+    if (k === 'escape' && this.story.running) { this.story.stop(); return; }
     if (k === 'h') { document.getElementById('hud').classList.toggle('hidden'); document.getElementById('labels').style.opacity = document.getElementById('hud').classList.contains('hidden') ? 0.0 : 1; return; }
     if (k === 'r' && !e.metaKey && !e.ctrlKey) { this.hud.recorder.toggle(); return; }
     if (k === 'm') { this.hud.soundButton(this.sound.toggle()); return; }

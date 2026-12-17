@@ -31,7 +31,8 @@ export class Hud {
     this.right = $('panel-right');
     this.el = $('hud');
     $('btn-sources').onclick = () => this.showSources();
-    $('btn-cine').onclick = () => { this.closeSheet(); app.director.toggle(); };
+    $('btn-cine').onclick = () => { this.closeSheet(); if (app.story.running) app.story.stop(); app.director.toggle(); };
+    $('btn-story').onclick = () => { this.closeSheet(); app.story.toggle(); };
     $('btn-sound').onclick = () => this.soundButton(app.sound.toggle());
     this.recorder = new Recorder(this);
     $('btn-rec').onclick = () => this.recorder.toggle();

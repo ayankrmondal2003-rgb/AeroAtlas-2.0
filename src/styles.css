@@ -965,3 +965,67 @@ body.compact .moon-wrap { grid-template-columns: 1fr; }
 body.world-moon .telemetry, body.world-solar .telemetry { visibility: hidden; }
 .marswalk-planner .wp .ds.wp-why { margin-top: 3px; font-size: 11px; color: var(--text-3); }
 .marswalk-planner .eva-note b { color: var(--hud-hi); }
+
+/* ------------------------------------------------ story mode (narrated tour for students) */
+body.story .hud .panel, body.story .hud .bottombar .hints, body.story .hud .bottom-actions > :not(#btn-story) { opacity: 0; pointer-events: none; }
+body.story .panel-tog, body.story .eva-journal, body.story .caption { display: none !important; }
+.story-btn { color: var(--data); border-color: var(--data-dim); }
+.story-bar {
+  position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 9;
+  width: min(760px, calc(100vw - 24px)); padding: 12px 16px 12px; color: var(--text);
+  background: rgba(6, 14, 18, .92); border: 1px solid var(--data-dim); border-radius: 14px;
+  box-shadow: 0 0 30px rgba(157, 220, 229, .16), 0 8px 30px rgba(0, 0, 0, .5);
+  animation: st-in .5s ease-out;
+}
+@keyframes st-in { from { opacity: 0; transform: translate(-50%, 16px); } }
+.story-bar .st-head { display: flex; align-items: center; gap: 10px; }
+.story-bar .st-avatar { width: 40px; height: 40px; flex: none; }
+.story-bar .st-who { display: flex; flex-direction: column; line-height: 1.15; }
+.story-bar .st-who b { font-size: 14px; letter-spacing: .18em; color: var(--data); }
+.story-bar .st-who span { font-size: 11px; color: var(--text-3); }
+.story-bar .st-ch { margin-left: auto; font-size: 11px; letter-spacing: .14em; color: var(--hud-hi); text-align: right; }
+.story-bar select { font: inherit; font-size: 12px; color: var(--text); background: #0b1820; border: 1px solid var(--data-dim); border-radius: 6px; padding: 3px 6px; }
+.story-bar .st-icon { background: none; border: 1px solid var(--data-dim); color: var(--text); border-radius: 6px; width: 32px; height: 28px; cursor: pointer; font-size: 14px; }
+.story-bar .st-icon:hover, .story-bar .st-icon:focus-visible { border-color: var(--data); }
+.story-bar .st-line { margin: 10px 2px 8px; font-size: 20px; line-height: 1.45; font-weight: 500; min-height: 2.9em; }
+.story-bar .st-line span { color: rgba(234, 238, 240, .55); transition: color .15s; }
+.story-bar .st-line span.said { color: #fff; }
+.story-bar .st-ctl { display: flex; align-items: center; gap: 8px; }
+.story-bar .st-dots { display: flex; gap: 6px; margin-right: auto; }
+.story-bar .st-dot { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--data-dim); background: none; color: var(--text-3); font: inherit; font-size: 12px; cursor: pointer; }
+.story-bar .st-dot.seen { color: var(--data); border-color: var(--data); }
+.story-bar .st-dot.on { color: #071216; background: var(--data); border-color: var(--data); font-weight: 700; }
+.story-bar .st-dot span { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; padding: 2px 6px; background: #0b1820; border: 1px solid var(--data-dim); border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.story-bar .st-dot:hover span, .story-bar .st-dot:focus-visible span { opacity: 1; }
+.story-bar .st-task { margin: 0 0 8px; padding: 8px 10px; border: 1px dashed var(--warning); border-radius: 8px; color: var(--warning); font-size: 15px; animation: st-pulse 1.6s ease-in-out infinite; }
+@keyframes st-pulse { 50% { border-color: rgba(250, 178, 25, .3); } }
+.story-bar .st-quiz { display: grid; gap: 6px; margin: 0 0 10px; }
+.story-bar .st-quiz b { font-size: 16px; margin-bottom: 2px; }
+.story-bar .st-quiz .btn { text-align: left; font-size: 15px; padding: 8px 12px; text-transform: none; letter-spacing: .02em; }
+.story-bar .st-quiz .btn.right { border-color: var(--good); background: rgba(12, 163, 12, .22); color: #fff; opacity: 1; }
+.story-bar .st-quiz .btn.wrong { border-color: var(--critical); background: rgba(208, 59, 59, .22); color: #fff; opacity: 1; }
+.story-bar .st-lock, .story-bar .st-badge { margin: 0 0 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, .03); }
+.story-bar .st-lock p { margin: 6px 0 8px; font-size: 13px; color: var(--text-2, #cfd6d9); }
+.story-bar .st-badge { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; }
+.story-bar .st-badge .medal { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; color: #2a1600; background: radial-gradient(circle at 35% 35%, #ffe3a1, #f2a23a); box-shadow: 0 0 18px rgba(242, 162, 58, .5); }
+.story-bar .st-badge b { display: block; letter-spacing: .16em; color: var(--warning); }
+.story-bar .st-badge span { font-size: 13px; color: var(--text-3); }
+.story-bar .st-badge .btn-row { grid-column: 1 / -1; }
+body.compact .story-bar { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); padding: 10px 12px; }
+body.compact .story-bar .st-line { font-size: 16px; }
+body.compact .story-bar .st-who span, body.compact .story-bar .st-ch { display: none; }
+/* Hindi (and other Indic scripts): no letter-spacing, it breaks joined letters; a font with Devanagari */
+.story-bar:lang(hi), .story-bar:lang(hi) * { letter-spacing: 0 !important; }
+.story-bar:lang(hi) .st-line, .story-bar:lang(hi) .st-quiz { font-family: 'Nirmala UI', 'Noto Sans Devanagari', 'Mangal', system-ui, sans-serif; }
+.story-bar:lang(hi) .st-line { line-height: 1.6; }
+.story-bar .st-voice { margin: -4px 2px 8px; font-size: 12px; color: var(--warning); }
+.story-bar .st-voice:empty { display: none; }
+.story-bar:lang(bn), .story-bar:lang(bn) * { letter-spacing: 0 !important; }
+.story-bar:lang(bn) .st-line, .story-bar:lang(bn) .st-quiz { font-family: 'Nirmala UI', 'Noto Sans Bengali', 'Vrinda', system-ui, sans-serif; line-height: 1.6; }
+/* minimised: one slim row, narration keeps playing */
+.story-bar.min { width: auto; max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 12px; padding: 6px 10px; }
+.story-bar.min .st-line, .story-bar.min #st-extra, .story-bar.min .st-voice, .story-bar.min .st-dots,
+.story-bar.min #st-lang, .story-bar.min #st-mute, .story-bar.min .st-who span { display: none; }
+.story-bar.min .st-avatar { width: 30px; height: 30px; }
+.story-bar.min .st-ch { margin-left: 0; }
+.story-bar.min .st-ctl { gap: 6px; }
