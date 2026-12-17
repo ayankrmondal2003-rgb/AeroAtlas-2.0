@@ -765,11 +765,11 @@ body.compact .panel { background-color: var(--panel-solid); }
 .eva-journal { position: fixed; z-index: 11; left: 22px; bottom: 72px; width: 270px; pointer-events: auto; font-size: 13px; }
 .eva-journal .journal-toggle { width: 100%; text-align: left; min-height: 36px; background: var(--panel); }
 .journal-rec { float: right; color: #ff666b; font-family: var(--mono); font-size: 10px; }
-#journal-content { max-height: min(60dvh, 570px); overflow-y: auto; overscroll-behavior: contain; padding: 10px; background: rgba(21,22,25,.94); border: 1px solid var(--line); border-radius: 0 0 var(--radius-panel) var(--radius-panel); box-shadow: var(--shadow-panel); scrollbar-width: thin; }
-@supports (backdrop-filter: blur(4px)) { #journal-content { background: rgba(21,22,25,.86); backdrop-filter: blur(4px); } }
+#journal-content, .mj-content { max-height: min(60dvh, 570px); overflow-y: auto; overscroll-behavior: contain; padding: 10px; background: rgba(21,22,25,.94); border: 1px solid var(--line); border-radius: 0 0 var(--radius-panel) var(--radius-panel); box-shadow: var(--shadow-panel); scrollbar-width: thin; }
+@supports (backdrop-filter: blur(4px)) { #journal-content, .mj-content { background: rgba(21,22,25,.86); backdrop-filter: blur(4px); } }
 .eva-journal [hidden] { display: none !important; }
 .journal-tabs, .journal-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
-.journal-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.journal-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); } /* RECORD NOTES / HISTORY WORKSPACE */
 .eva-journal .btn { min-height: 34px; padding: 6px 3px; font-size: 10px; letter-spacing: .06em; white-space: normal; overflow-wrap: anywhere; }
 .eva-journal h3 { color: var(--hud-hi); font-size: 12px; letter-spacing: .12em; margin: 12px 0 6px; }
 .eva-journal label { display: block; margin: 8px 0; color: var(--hud-hi); }
@@ -792,7 +792,7 @@ body.cine .eva-journal { display: none; }
 /* Short landscape screens reserve a left column above the thumb controls. */
 body.fpv.compact.landscape .h-suit { top: auto; bottom: calc(144px + env(safe-area-inset-bottom,0px)); }
 body.fpv.compact.landscape .eva-journal .journal-toggle { min-height: 30px; }
-body.fpv.compact.landscape #journal-content { padding: 6px; }
+body.fpv.compact.landscape #journal-content, body.compact.landscape .moon-journal.journal-helmet .mj-content { padding: 6px; }
 
 
 /* Marswalk-only spacing refinement. Existing panel width and responsive sheets remain unchanged. */

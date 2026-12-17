@@ -488,6 +488,7 @@ class App {
 
   onKey(e) {
     const k = e.key.toLowerCase();
+    if (k === ' ' && (this.fpv?.active || this.moon?.walk?.active)) e.preventDefault(); // boost: no page scroll or button press
     if (k === 'c') { if (this.mode !== 'moon' && this.mode !== 'solar') this.director.toggle(); return; }
     if (k === 'escape' && this.director.running) { this.director.interrupt(); return; }
     if (k === 'h') { document.getElementById('hud').classList.toggle('hidden'); document.getElementById('labels').style.opacity = document.getElementById('hud').classList.contains('hidden') ? 0.0 : 1; return; }

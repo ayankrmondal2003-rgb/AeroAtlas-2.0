@@ -16,6 +16,7 @@ import { polarStereoInverse, polarStereoForward, maxSunElevationDeg, sunVector }
 import { MoonWalk } from './MoonWalk.js';
 import { MoonGlobe, MOON_GLOBE_LAYERS, R_MOON_KM, PMAX } from './MoonGlobe.js';
 import { MoonPlanner } from './MoonPlanner.js';
+import { MoonJournal } from './MoonJournal.js';
 
 const TOP = Math.PI / 2 - 0.0015;
 const SURVEY_EL = 25;
@@ -51,6 +52,7 @@ export class MoonWorld {
     this.site = null; // { id, name, shortName, manifest, center:{x,y}, lat, lon }
     this.sun = { az: 135, el: SURVEY_EL, real: false };
     this.walk = new MoonWalk(this);
+    this.journal = new MoonJournal(this);
     this.planner = new MoonPlanner(this);
     this.walkStart = null;
     this.maxWalkSlope = 30;
@@ -165,6 +167,7 @@ export class MoonWorld {
   }
 
   disposeView(v) {
+    if (v && v === this.journal?.trackLine?.parent?.userData?.view) this.journal.dropView();
     if (!v) return;
     const kill = (root) => root.traverse((o) => {
       o.geometry?.dispose();
@@ -477,6 +480,11 @@ export class MoonWorld {
 
   /** Per frame (moon mode): keep labels on the ground. */
   frame(dt = 0) {
+    // journal on Moon sites (plan view and helmet walk), placed above the suit panel while walking
+    const jOn = this.active && this.level === 'site' && !!this.view && !this.app.busy, jWalk = jOn && this.walk.active;
+    if (jOn !== this.journalOn || jWalk !== this.journalWalk) { this.journalOn = jOn; this.journalWalk = jWalk; this.journal.setVisible(jOn); }
+    const now = performance.now();
+    if (jOn && now - (this.journalAt || 0) > 250) { this.journalAt = now; this.journal.position(); }
     const v = this.view;
     if (!v) return;
     if (this.level === 'site') this.planner.frame(dt);

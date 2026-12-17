@@ -109,7 +109,7 @@ export class FirstPerson {
       <div class="h-cross"></div>
       <div class="h-suit" id="h-suit"></div>
       <div class="h-nav" id="h-nav"></div>
-      <div class="h-warp" id="h-warp"><button data-w="-1" aria-label="Slower time warp" title="Slower ( [ )">−</button><span id="h-warp-v">TIME ×8</span><button data-w="1" aria-label="Faster time warp" title="Faster ( ] )">+</button></div>
+      <div class="h-warp" id="h-warp" title="Time warp. Hold Shift or Space to boost ×3"><button data-w="-1" aria-label="Slower time warp" title="Slower ( [ )">−</button><span id="h-warp-v">TIME ×8</span><button data-w="1" aria-label="Faster time warp" title="Faster ( ] )">+</button></div>
       <div class="h-note" id="h-note"></div>
       <div class="h-dead" id="h-dead"></div>
       <div class="h-rotate" id="h-rotate"><b>⟲</b><span>Turn your phone sideways.<small>The helmet view has joysticks made for two thumbs.</small></span><div class="btn-row"><button class="btn small" id="h-portrait">STAY IN PORTRAIT</button><button class="btn small" id="h-rot-exit">✕ EXIT HELMET VIEW</button></div></div>`;
@@ -337,6 +337,7 @@ export class FirstPerson {
   onKey(k) {
     if (k === '[' || k === '-') { this.setWarp(this.warpIdx - 1); return true; }
     if (k === ']' || k === '=' || k === '+') { this.setWarp(this.warpIdx + 1); return true; }
+    if (k === ' ') return true; // Space is held to boost (read in update), not the EV1 playback toggle
     return false;
   }
 
@@ -380,7 +381,7 @@ export class FirstPerson {
       // free walk: WASD / arrows, or walk to a clicked point
       let f = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
       let s = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
-      let run = keys.has('shift') ? 3 : 1;
+      let run = keys.has('shift') || keys.has(' ') ? 3 : 1; // Shift or Space: boost
       const M = this.moveStick?.value;
       const mm = M ? Math.min(1, Math.hypot(M.x, M.y)) : 0;
       if (mm > 0.08) {

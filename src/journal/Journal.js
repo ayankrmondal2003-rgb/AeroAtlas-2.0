@@ -63,7 +63,7 @@ export class Journal {
     this.el=node('aside',null,'eva-journal');this.el.setAttribute('aria-label','EVA Mission Journal');
     this.el.innerHTML=`<button class="btn journal-toggle" aria-expanded="false" aria-controls="journal-content">JOURNAL <span class="journal-rec"></span></button>
       <div id="journal-content" hidden>
-      <nav class="journal-tabs" aria-label="Journal sections"><button class="btn" data-tab="record">RECORD</button><button class="btn" data-tab="notes">NOTES</button><button class="btn" data-tab="history">HISTORY</button></nav>
+      <nav class="journal-tabs" aria-label="Journal sections"><button class="btn" data-tab="record">RECORD</button><button class="btn" data-tab="notes">NOTES</button><button class="btn" data-tab="history">HISTORY</button><button class="btn" data-workspace title="Mission Ops › Workspace">WORKSPACE</button></nav>
       <div class="journal-message" role="status"></div>
       <section data-pane="record"><h3>SIMULATED EVA</h3><div class="journal-summary"></div><div class="journal-actions"><button class="btn primary" data-action="start">START RECORDING</button><button class="btn" data-action="pause">PAUSE</button><button class="btn" data-action="resume">RESUME</button><button class="btn" data-action="end">END RECORDING</button></div></section>
       <section data-pane="notes" hidden><form class="journal-form"><label>Category<select name="category"></select></label><label>Field note<textarea name="note" rows="4" required placeholder="Record an observation…"></textarea></label><button class="btn primary" type="submit">SAVE ENTRY</button><button class="btn" type="button" data-action="cancel-edit" hidden>CANCEL EDIT</button></form><div class="journal-notes"></div></section>
@@ -76,7 +76,7 @@ export class Journal {
     this.el.addEventListener('focusin',()=>{this.app.keys.clear();});
     this.el.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'){this.content.hidden=true;this.el.querySelector('.journal-toggle').setAttribute('aria-expanded','false');this.el.querySelector('.journal-toggle').focus();}});
     this.el.addEventListener('pointerdown',e=>e.stopPropagation());
-    this.el.addEventListener('click',e=>{const tab=e.target.closest('[data-tab]');if(tab){for(const pane of this.el.querySelectorAll('[data-pane]'))pane.hidden=pane.dataset.pane!==tab.dataset.tab;for(const b of this.el.querySelectorAll('[data-tab]'))b.classList.toggle('on',b===tab);this.position();}const action=e.target.closest('[data-action]');if(action)void this.action(action.dataset.action);});
+    this.el.addEventListener('click',e=>{const tab=e.target.closest('[data-tab]');if(tab){for(const pane of this.el.querySelectorAll('[data-pane]'))pane.hidden=pane.dataset.pane!==tab.dataset.tab;for(const b of this.el.querySelectorAll('[data-tab]'))b.classList.toggle('on',b===tab);this.position();}const action=e.target.closest('[data-action]');if(action)void this.action(action.dataset.action);if(e.target.closest('[data-workspace]')){this.content.hidden=true;this.el.querySelector('.journal-toggle').setAttribute('aria-expanded','false');document.exitPointerLock?.();this.app.missionOps?.open('workspace');}});
     this.form.onsubmit=event=>{event.preventDefault();void this.saveNote();};
     this.el.querySelector('.journal-sol').oninput=()=>this.renderHistory();
     this.el.querySelector('.journal-missions').onchange=e=>{this.selected=e.target.value||null;this.replaying=false;this.renderSelection();};

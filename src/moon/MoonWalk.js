@@ -12,7 +12,7 @@ import { fmtLat, fmtLon, fmtNum, fmtDist, lerpAngle } from '../lib/geo.js';
 import { Joystick } from '../ui/Joystick.js';
 
 const EYE = 0.0018; // km
-const WARPS = [1, 2, 4, 8, 16];
+const WARPS = [1, 4, 8, 16, 32]; // same pace steps as the Mars helmet walk
 const _fwd = new THREE.Vector3();
 
 export class MoonWalk {
@@ -70,7 +70,7 @@ export class MoonWalk {
       <div class="h-cross"></div>
       <div class="h-suit" id="mw-left"></div>
       <div class="h-nav" id="mw-right"></div>
-      <div class="h-warp" id="mw-warp"><button data-w="-1" aria-label="Slower" title="Slower ( [ )">−</button><span id="mw-warp-v">PACE ×4</span><button data-w="1" aria-label="Faster" title="Faster ( ] )">+</button></div>
+      <div class="h-warp" id="mw-warp" title="Walking pace. Hold Shift or Space to boost ×3"><button data-w="-1" aria-label="Slower" title="Slower ( [ )">−</button><span id="mw-warp-v">PACE ×8</span><button data-w="1" aria-label="Faster" title="Faster ( ] )">+</button></div>
       <div class="h-note" id="mw-note"></div>`;
     document.getElementById('hud').appendChild(el);
     this.el = el;
@@ -123,6 +123,7 @@ export class MoonWalk {
 
   exit() {
     if (!this.active) return;
+    this.world.journal?.suspend();
     const v = this.view;
     this.active = false;
     v.fpvOn = false;
@@ -185,6 +186,7 @@ export class MoonWalk {
   onKey(k) {
     if (k === '[' || k === '-') { this.setWarp(this.warpIdx - 1); return true; }
     if (k === ']' || k === '=' || k === '+') { this.setWarp(this.warpIdx + 1); return true; }
+    if (k === ' ') return true; // Space is held to boost (read in update), not a toggle
     return false;
   }
 
@@ -200,7 +202,7 @@ export class MoonWalk {
     }
     let f = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
     let s = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
-    let run = keys.has('shift') ? 3 : 1;
+    let run = keys.has('shift') || keys.has(' ') ? 3 : 1; // Shift or Space: boost
     const M = this.moveStick?.value;
     const mm = M ? Math.min(1, Math.hypot(M.x, M.y)) : 0;
     if (mm > 0.08) {
@@ -250,6 +252,7 @@ export class MoonWalk {
     }
     this.speed = speed;
     this.grade = grade;
+    this.world.journal?.feed(this.pos, dt * this.warp);
     this.renderHud();
   }
 
