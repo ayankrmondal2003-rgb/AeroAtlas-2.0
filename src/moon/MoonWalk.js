@@ -5,9 +5,11 @@
 //   the Earth at its mean position (toward longitude 0, its height set by the latitude;
 //   libration moves it by up to ~7°, so it is marked as the mean position).
 // - Nothing is drawn past the edge of the DEM: the walk stops there.
-// - No suit O₂ model: none is calibrated for the Moon, so none is shown.
+// - Suit O₂: the Marswalk's educational Pandolf model at lunar gravity, using the Moonwalk
+//   planner's suit O₂ and kit (lunarRoute.moonEvaParams). Labelled educational on screen.
 import * as THREE from 'three';
-import { walkSpeed } from '../terrain/eva.js';
+import { walkSpeed, metabolicW, o2KgPerSec } from '../terrain/eva.js';
+import { moonEvaParams } from '../environments/lunarRoute.js';
 import { fmtLat, fmtLon, fmtNum, fmtDist, lerpAngle } from '../lib/geo.js';
 import { Joystick } from '../ui/Joystick.js';
 
@@ -97,6 +99,9 @@ export class MoonWalk {
     this.pitch = -0.04;
     this.walkTo = null;
     this.walked = 0;
+    this.o2Used = 0;
+    this.o2Warned = false;
+    this.o2Empty = false;
     this.prevExag = v.exagTarget;
     this.active = true;
     v.walker = this;
@@ -252,6 +257,11 @@ export class MoonWalk {
     }
     this.speed = speed;
     this.grade = grade;
+    // educational suit O₂, in simulated seconds (standing still still costs O₂), as on the Marswalk
+    const p = this.evaParams();
+    this.o2Used = Math.min(p.o2CapKg, (this.o2Used || 0) + o2KgPerSec(metabolicW(speed, Math.tan(grade) * 100, p)) * dt * this.warp);
+    if (!this.o2Warned && this.o2Used >= p.o2CapKg * (1 - p.reservePct / 100)) { this.o2Warned = true; this.note('SUIT O₂ AT RESERVE · HEAD BACK TO THE LANDER'); }
+    if (this.o2Used >= p.o2CapKg && !this.o2Empty) { this.o2Empty = true; this.note('SUIT O₂ EMPTY (EDUCATIONAL MODEL)'); }
     this.world.journal?.feed(this.pos, dt * this.warp);
     this.renderHud();
   }
@@ -286,6 +296,18 @@ export class MoonWalk {
     const sl = v.slopeAt(this.pos.x, this.pos.z);
     if (sl != null) out.push(['SLOPE', `${sl.toFixed(1)}°`]);
     return out;
+  }
+
+  evaParams() {
+    const o = this.app.missionOps?.lunar?.opts || {};
+    return moonEvaParams({ ...o, speedMs: o.speedMs ?? undefined });
+  }
+
+  o2Row() {
+    const p = this.evaParams(), left = Math.max(0, p.o2CapKg - (this.o2Used || 0));
+    const cls = left <= 0 ? 'crit' : left < p.o2CapKg * p.reservePct / 100 ? 'warn' : '';
+    return `<div class="row"><span>Suit O₂ <small>educational</small></span><b class="${cls}">${left.toFixed(2)} kg</b></div>
+      <div class="row"><span>Metabolic</span><b>${fmtNum(metabolicW(this.speed || 0, Math.tan(this.grade || 0) * 100, p))} W</b></div>`;
   }
 
   note(msg) {
@@ -336,7 +358,7 @@ export class MoonWalk {
       <div class="row"><span>Elevation</span><b>${fmtNum(v.elevAt(this.pos.x, this.pos.z))} m</b></div>
       <div class="row"><span>Slope here</span><b class="${slCls}">${sl.toFixed(1)}°</b></div>
       <div class="row"><span>Walked</span><b>${fmtDist(this.walked)}</b></div>
-      <div class="row"><span>Suit O₂</span><b>not modelled</b></div>`;
+      ${this.o2Row()}`;
     document.getElementById('mw-right').innerHTML = `
       <div class="hk">SKY</div>
       <div class="row"><span>Grid heading</span><b>${String(Math.round(hdg) % 360).padStart(3, '0')}°</b></div>

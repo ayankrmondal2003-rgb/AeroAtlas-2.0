@@ -9,7 +9,10 @@ test('registry: Mars and Moon parameters', () => {
   assert.equal(getEnvironment('mars').gravity, 3.71);
   assert.equal(getEnvironment('moon').gravity, 1.62);
   assert.equal(getEnvironment('moon').weather.available, false, 'MEDA hidden on the Moon');
-  assert.equal(getEnvironment('moon').oxygenModel.status, 'unavailable', 'no silent Mars constants');
+  const ox = getEnvironment('moon').oxygenModel;
+  assert.equal(ox.status, 'educational', 'Moon O₂ is the educational Marswalk model, never presented as calibrated');
+  assert.match(ox.note, /educational/i); assert.match(ox.note, /Apollo/);
+  assert.ok(Math.abs(ox.gravityRatio - 1.62 / 9.81) < 1e-9, 'scaled to lunar gravity, not Mars');
   assert.throws(() => getEnvironment('venus'));
 });
 
@@ -20,7 +23,7 @@ test('switching environment resets incompatible state and disposes resources', (
   assert.equal(disposed, true);
   assert.deepEqual([s.body, s.regionId, s.waypoints.length, s.route, s.markers.length, s.radiationScenarioId, s.playback], ['moon', 'test-region', 0, null, 0, null, null]);
   assert.equal(s.weatherVisible, false);
-  assert.equal(s.oxygenAvailable, false);
+  assert.equal(s.oxygenAvailable, true, 'educational O₂ model on the Moon');
   const back = switchEnvironment(s, 'mars');
   assert.equal(back.regionId, 'jezero-marswalk');
   assert.equal(back.oxygenAvailable, true);

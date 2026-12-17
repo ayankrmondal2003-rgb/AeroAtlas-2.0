@@ -841,6 +841,7 @@ body.compact:not(.fpv) .panel.marswalk-planner { bottom: calc(108px + env(safe-a
 .mission-readiness.nogo .readiness-info strong { color: #f18f8f; }
 .readiness-info p, .readiness-info ul { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-2); }
 .readiness-info ul { padding-left: 16px; }
+.readiness-info .readiness-note { font-size: 12px; opacity: .8; border-left: 2px solid #514139; padding-left: 8px; }
 .readiness-info li + li { margin-top: 8px; }
 
 /* Archived MEDA drawer: separate from the simulation and its clock. */

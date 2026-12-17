@@ -184,6 +184,7 @@ export class MoonWorld {
     for (const m of [v.routeMat, v.routeGlowMat, v.routeFlowMat, v.directMat, v.lostMat]) m?.dispose();
     this.app.labels.clear('moon');
     this.marker = null;
+    if (this.planner.sim) document.getElementById('wrist')?.classList.remove('show', 'warn', 'crit', 'dead');
     this.planner.sim = null;
     this.planner.simItem = null;
     this.planner.addMode = false;
@@ -822,6 +823,8 @@ export class MoonWorld {
     if (n) n.innerHTML = survey
       ? `<b class="warn">SURVEY LIGHT · NOT REAL.</b> The Sun never gets this high at ${fmtLat(this.site.lat)} (max ≈ ${maxEl.toFixed(1)}°). Use it to read the relief, then switch to the real polar sun.`
       : `<b>Real polar sun range</b> (≤ ${maxEl.toFixed(1)}° here). Low sun and long shadows are what explorers will actually see.`;
+    const ms = $('mp-sun');
+    if (ms) ms.outerHTML = this.planner.sunHTML();
   }
 
   legend() {

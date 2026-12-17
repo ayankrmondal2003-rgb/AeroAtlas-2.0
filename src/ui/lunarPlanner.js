@@ -1,6 +1,6 @@
 // Moon tab: plan a terrain-aware route on one LOLA-derived south-polar patch.
 // 2D (elevation-shaded) view so the Mars Three.js scene is never touched. Oxygen is
-// unavailable on the Moon (no calibrated model); duration needs a provisional user speed.
+// on the Moon uses the educational Marswalk model scaled to lunar gravity; it needs a walking speed.
 import { url } from '../core/assets.js';
 import { heightPNG } from '../core/assets.js';
 import { decodeHeights, buildLunarGrid, planLunarRoute } from '../environments/lunarRoute.js';
@@ -11,18 +11,13 @@ import { unifiedReadiness, unifiedHTML } from '../lib/unifiedReadiness.js';
 import { scenariosFor, scenarioById } from '../data/radiationScenarios.js';
 import { createSnapshot } from '../lib/missionSnapshot.js';
 import { fmtDur } from '../lib/geo.js';
+import { suggestedStops, applyRover, ROVER_MS, MOON_WALK_MS, lunarO2, moonPlannerVerdict } from '../environments/lunarRoute.js';
+import { EVA_DEFAULTS } from '../terrain/eva.js';
+
+export { suggestedStops, applyRover, ROVER_MS };
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-/** The site's suggested EVA (scripts/build_moon_evas.py) as planner stops; [] when the site has none. */
-export function suggestedStops(manifest) {
-  const eva = manifest?.suggestedEva;
-  if (!eva?.stops?.length) return [];
-  return eva.stops
-    .filter((s) => s.col >= 0 && s.col < manifest.width && s.row >= 0 && s.row < manifest.height)
-    .map((s) => ({ col: s.col, row: s.row, name: s.name, kind: s.kind, why: s.why, suggested: true }));
-}
 
 export class LunarPlanner {
   constructor(app, ops) {
@@ -32,7 +27,7 @@ export class LunarPlanner {
     this.region = null; // { manifest, g, shade }
     this.state = switchEnvironment(null, 'moon');
     this.stops = [];
-    this.opts = { costMode: 'gentle', maxSlope: 15, returnToStart: true, speedMs: null, stopMin: 20 };
+    this.opts = { costMode: 'gentle', maxSlope: 15, returnToStart: true, speedMs: MOON_WALK_MS, stopMin: 20, rover: false, o2CapKg: EVA_DEFAULTS.o2CapKg, kitKg: 0 };
     this.scenarioId = scenariosFor('moon')[0]?.id ?? null;
     this.pending = null;
   }
@@ -111,9 +106,12 @@ export class LunarPlanner {
     if (!this.region || this.stops.length < 2) return null;
     const r = planLunarRoute(this.region.g, this.stops, this.opts);
     if (r.failed) return { ...r, unified: unifiedReadiness({ lvl: 'nogo', issues: [{ lvl: 'nogo', msg: `No route found for leg ${r.failedLeg + 1}` }] }, null) };
+    applyRover(r, this.opts, this.region.g);
+    r.o2 = lunarO2(r, this.region.g, this.stops, this.opts); // educational; null without a walking speed
+    if (r.o2) r.durationS = r.o2.budget.totalT; // same source of EVA time as the Marswalk
     const segments = r.durationS === null ? null : [{ hours: r.durationS / 3600, shieldingFactor: this.app.solarShield?.shielding ?? 1 }];
     r.radiation = evaluateRadiation({ segments, scenario: scenarioById(this.scenarioId), budgetUGy: this.app.solarShield?.budgetUGy ?? 600, body: 'moon' });
-    r.unified = unifiedReadiness(r.terrainVerdict, r.radiation, { required: [{ name: 'Lunar O₂ / metabolic model', value: null }] });
+    r.unified = unifiedReadiness(moonPlannerVerdict(r), r.radiation, { required: [{ name: 'Lunar O₂ (educational model, needs a walking speed)', value: r.o2 ? r.o2.budget.o2 : null }] });
     return r;
   }
 
@@ -135,7 +133,7 @@ export class LunarPlanner {
       <span class="k">Climb / descent</span><span class="v">+${r.gainM.toFixed(0)} / −${r.lossM.toFixed(0)} m</span>
       <span class="k">Max slope</span><span class="v">${r.maxSlopeDeg.toFixed(0)}°</span>
       <span class="k">Duration</span><span class="v">${r.durationS === null ? '<span class="sw-off">unknown (set a provisional speed)</span>' : `${fmtDur(r.durationS)} <small>provisional</small>`}</span>
-      <span class="k">O₂</span><span class="v sw-off">unavailable: no calibrated lunar model</span>
+      <span class="k">O₂</span><span class="v">${r.o2 ? `${r.o2.budget.o2.toFixed(2)} of ${this.opts.o2CapKg.toFixed(2)} kg <small>educational</small>` : '<span class="sw-off">unknown: set a walking speed</span>'}</span>
       <span class="k">Radiation</span><span class="v">${fmtUGy(r.radiation.doseUGy)}</span></div>
       ${unifiedHTML(r.unified)}`;
   }
@@ -169,9 +167,9 @@ export class LunarPlanner {
     return createSnapshot({
       title, body: 'moon', regionId: m.regionId, terrainVersion: m.files?.['heightmap.png']?.slice(0, 12) ?? null,
       waypoints: this.stops.map((s) => ({ name: s.name, x: (s.col + 0.5 - m.width / 2) * kmPerCell, z: (s.row + 0.5 - m.height / 2) * kmPerCell })),
-      returnToStart: this.opts.returnToStart, assumptions: { ...this.opts, oxygenModel: 'unavailable' },
+      returnToStart: this.opts.returnToStart, assumptions: { ...this.opts, oxygenModel: r?.o2 ? 'educational (Pandolf, lunar gravity)' : 'unavailable' },
       radiationScenario: scenarioById(this.scenarioId) ? { ...scenarioById(this.scenarioId), budgetUGy: this.app.solarShield?.budgetUGy ?? 600, shieldingFactor: this.app.solarShield?.shielding ?? 1 } : null,
-      routeCandidates: r && !r.failed ? [{ label: this.opts.costMode, distanceM: r.distanceM, durationS: r.durationS, maxSlopeDeg: r.maxSlopeDeg, doseUGy: r.radiation.doseUGy, o2UsedKg: null, o2RemainingKg: null, originalVerdict: r.terrainVerdict.lvl, unified: r.unified.status }] : [],
+      routeCandidates: r && !r.failed ? [{ label: this.opts.costMode, distanceM: r.distanceM, durationS: r.durationS, maxSlopeDeg: r.maxSlopeDeg, doseUGy: r.radiation.doseUGy, o2UsedKg: r.o2 ? r.o2.budget.o2 : null, o2RemainingKg: r.o2 ? r.o2.budget.remaining : null, reserveKg: r.o2 ? r.o2.budget.reserveKg : null, originalVerdict: r.terrainVerdict.lvl, unified: r.unified.status }] : [],
       verdict: r ? { status: r.unified.status, reasons: r.unified.reasons.map((x) => x.msg) } : undefined,
     });
   }
@@ -181,7 +179,7 @@ export class LunarPlanner {
     if (!m || s.regionId !== m.regionId) { this.app.hud.toast('SAVED LUNAR PLAN IS FOR ANOTHER REGION', 3600); return; }
     const kmPerCell = m.cellSizeM / 1000;
     this.stops = s.waypoints.map((w) => ({ name: w.name, col: Math.round(w.x / kmPerCell + m.width / 2 - 0.5), row: Math.round(w.z / kmPerCell + m.height / 2 - 0.5) }));
-    Object.assign(this.opts, { costMode: s.assumptions.costMode || 'gentle', maxSlope: s.assumptions.maxSlope ?? 15, speedMs: s.assumptions.speedMs ?? null, returnToStart: s.returnToStart });
+    Object.assign(this.opts, { costMode: s.assumptions.costMode || 'gentle', maxSlope: s.assumptions.maxSlope ?? 15, speedMs: s.assumptions.speedMs ?? null, returnToStart: s.returnToStart, rover: !!s.assumptions.rover, o2CapKg: s.assumptions.o2CapKg ?? EVA_DEFAULTS.o2CapKg, kitKg: s.assumptions.kitKg ?? 0 });
     if (s.radiationScenario?.id && scenarioById(s.radiationScenario.id)) this.scenarioId = s.radiationScenario.id;
   }
 

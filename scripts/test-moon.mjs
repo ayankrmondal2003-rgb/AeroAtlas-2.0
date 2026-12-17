@@ -84,6 +84,70 @@ test('suggested EVAs: labelled as suggestions, on the grid, walkable', { skip: !
   }
 });
 
+test('moonwalk planner: rover timing and walkback, no O₂ invented', async () => {
+  const { applyRover, ROVER_MS } = await import('../src/environments/lunarRoute.js');
+  const g = { cellM: 10 };
+  const base = () => ({ path: [[0, 0], [30, 40], [60, 80], [0, 0]], distanceM: 2000, stopCount: 2, durationS: null, speedMs: null });
+  const foot = applyRover(base(), { rover: false, stopMin: 20 }, g);
+  assert.equal(foot.durationS, null, 'on foot with no walking speed, EVA time stays unknown');
+  assert.equal(foot.walkbackM, 1000, 'farthest straight-line point from the lander');
+  const rov = applyRover(base(), { rover: true, stopMin: 20 }, g);
+  assert.equal(rov.durationS, 2000 / ROVER_MS + 2 * 20 * 60, 'rover time = drive + stops');
+  assert.ok(!('o2' in rov) && !('pnr' in rov), 'no oxygen or point of no return on the Moon');
+});
+
+test('moonwalk readiness: terrain, suit time and radiation; unknown is never READY', async () => {
+  const { moonVerdict } = await import('../src/environments/lunarRoute.js');
+  const { readinessHTML } = await import('../src/ui/readiness.js');
+  const o2 = { budget: { o2: 0.2, remaining: 0.4, reserveKg: 0.15, marginPct: 66 }, params: { reservePct: 25, rover: false }, o2Out: null, pnr: null };
+  const go = { terrainVerdict: { lvl: 'go', issues: [] }, durationS: 2 * 3600, radiation: { status: 'ok', reasons: [] }, o2 };
+  assert.equal(moonVerdict(go).lvl, 'go');
+  assert.equal(moonVerdict({ ...go, o2: null }).lvl, 'caution', 'no O₂ estimate is not READY');
+  assert.equal(moonVerdict({ ...go, o2: { ...o2, pnr: { d: 800, need: 0.5, limit: 0.45 } } }).lvl, 'nogo', 'point of no return');
+  assert.equal(moonVerdict({ ...go, o2: { ...o2, budget: { ...o2.budget, remaining: 0.1 } } }).lvl, 'nogo', 'reserve breached');
+  assert.equal(moonVerdict({ ...go, durationS: null, radiation: { status: 'unknown', reasons: ['x'] } }).lvl, 'caution', 'unknown EVA time is not READY');
+  assert.equal(moonVerdict({ ...go, durationS: 9 * 3600 }).lvl, 'nogo', 'over the suit rating');
+  assert.equal(moonVerdict({ ...go, radiation: { status: 'exceeded', reasons: ['over budget'] } }).lvl, 'nogo', 'dose budget is a hard failure');
+  assert.equal(moonVerdict({ ...go, terrainVerdict: { lvl: 'nogo', issues: [{ lvl: 'nogo', msg: 'too steep' }] } }).lvl, 'nogo');
+  const html = readinessHTML({ lvl: 'go', issues: [] }, null, { world: 'MOONWALK', note: 'educational model' });
+  assert.ok(html.includes('MOONWALK READY') && html.includes('educational model') && !html.includes('MARSWALK'));
+});
+
+test('educational lunar O₂: Marswalk model at Moon gravity, needs a walking speed', async () => {
+  const { buildLunarGrid, planLunarRoute, lunarO2, moonEvaParams, routeSamples } = await import('../src/environments/lunarRoute.js');
+  const { budget, EVA_DEFAULTS } = await import('../src/terrain/eva.js');
+  const w = 80, h = 10;
+  const g = buildLunarGrid(new Float32Array(w * h), w, h, 25);
+  const stops = [{ col: 2, row: 5 }, { col: 62, row: 5 }];
+  const opts = { costMode: 'distance', returnToStart: true, speedMs: 0.7, stopMin: 20, o2CapKg: 0.6, kitKg: 0 };
+  const r = planLunarRoute(g, stops, opts);
+  assert.equal(lunarO2(r, g, stops, { ...opts, speedMs: null }), null, 'no walking speed → O₂ unknown, never zero');
+  const o = lunarO2(r, g, stops, opts);
+  assert.ok(o.budget.o2 > 0 && o.budget.distance > 2990);
+  assert.ok(Math.abs(o.params.gRatio - 1.62 / 9.81) < 1e-9);
+  const { samples, stopAtD } = routeSamples(r.path, g, stops);
+  const mars = budget(samples, stopAtD, { ...moonEvaParams(opts), gRatio: EVA_DEFAULTS.gRatio });
+  assert.ok(o.budget.o2 < mars.o2, 'same walk costs less O₂ in lunar gravity than on Mars');
+  assert.equal(o.o2Out, null);
+  const tiny = lunarO2(r, g, stops, { ...opts, o2CapKg: 0.05 });
+  assert.ok(tiny.o2Out && tiny.pnr, 'a small tank runs dry and has a point of no return');
+});
+
+test('moonwalk mission goals: lander first, only the stops the site has', { skip: !installed.length && 'no lunar sites built' }, async () => {
+  const { MOON_GOALS, goalStops } = await import('../src/moon/goals.js');
+  for (const r of installed) {
+    const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'data', r.manifest), 'utf8'));
+    if (!m.suggestedEva) continue;
+    const kinds = new Set(m.suggestedEva.stops.map((x) => x.kind));
+    for (const goal of MOON_GOALS) {
+      const st = goalStops(m, goal);
+      if (goal.kinds && !goal.kinds.some((k) => kinds.has(k))) { assert.equal(st.length, 0, `${r.id} ${goal.id} offered only where it fits`); continue; }
+      assert.equal(st[0].kind, 'lander', `${r.id} ${goal.id} starts at the lander`);
+      if (goal.kinds) assert.ok(st.slice(1).every((x) => goal.kinds.includes(x.kind)), `${r.id} ${goal.id} picks its own kinds`);
+    }
+  }
+});
+
 const globePath = path.join(MOON_DIR, 'globe', 'globe.json');
 test('lunar globe: NASA sources, orientation and polar cap', { skip: !fs.existsSync(globePath) && 'globe not built' }, () => {
   const g = JSON.parse(fs.readFileSync(globePath, 'utf8'));

@@ -3,7 +3,8 @@
 // The Mars journal stamps everything in sols and Jezero local time and records O₂ from the suit
 // model; none of that exists on the Moon. Here a record is your helmet walk on a LOLA site:
 // track, distance and simulated time (walk time × pace), plus field notes, stamped with the real
-// UTC clock and the site's lunar lat/lon. Nothing is invented: no O₂, no metabolic numbers.
+// UTC clock and the site's lunar lat/lon. It records track, distance and pace; the educational
+// suit O₂ is shown live in the helmet view but not stored in the journal.
 // Records stay in this browser (localStorage); WORKSPACE opens Mission Ops › Workspace.
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
@@ -56,7 +57,7 @@ export class MoonJournal {
         <section data-pane="notes" hidden><form class="journal-form"><label>Category<select name="category">${CATEGORIES.map((c) => `<option>${c}</option>`).join('')}</select></label><label>Field note<textarea name="note" rows="4" required placeholder="Record an observation…"></textarea></label><button class="btn primary" type="submit">SAVE ENTRY</button></form><div class="journal-notes"></div></section>
         <section data-pane="history" hidden></section>
         <div class="journal-storage" role="status"></div>
-        <p class="journal-local">Stored in this browser. Simulated moonwalk: track, distance and pace only. No O₂ or metabolic model on the Moon, so none is shown.</p>
+        <p class="journal-local">Stored in this browser. Simulated moonwalk: the journal records track, distance and pace. Suit O₂ shows live in the helmet view (educational model) but is not recorded here.</p>
       </div>`;
     document.getElementById('hud').appendChild(el);
     this.el = el;

@@ -1,7 +1,7 @@
 // Moon environment: one LOLA-derived south-polar patch, built by scripts/build_lunar_data.py.
 //
-// No lunar oxygen/metabolic model is calibrated, so oxygen is reported as unavailable rather
-// than silently reusing the Mars constants or scaling them by gravity alone.
+// Oxygen uses the Marswalk's educational Pandolf model scaled to lunar gravity, labelled as
+// educational everywhere it is shown: it is not calibrated against Apollo metabolic data.
 export const MOON = Object.freeze({
   id: 'moon',
   name: 'Moon',
@@ -11,7 +11,7 @@ export const MOON = Object.freeze({
   regions: [],
   weather: { available: false, source: 'Not applicable: no weather on the Moon; MEDA hidden' },
   radiation: { scenarioBody: 'moon' },
-  oxygenModel: { status: 'unavailable', note: 'Lunar metabolic / O₂ model not calibrated: oxygen and resource verdicts unavailable' },
+  oxygenModel: { status: 'educational', gravityRatio: 1.62 / 9.81, note: 'Educational O₂ model: Pandolf et al. (1977) scaled to lunar gravity with the Marswalk suit penalty; not calibrated against Apollo data' },
   shelter: { note: 'Shelter / base coordinates are fictional training inputs' },
 });
 
