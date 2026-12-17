@@ -691,7 +691,7 @@ export class Hud {
       <h3>SOLAR SYSTEM</h3>
       <table><tr><th>LAYER</th><th>SOURCE</th><th>NOTES</th></tr>
         <tr><td>Sun, Mercury, Venus, Earth, Jupiter, Saturn and its rings, Uranus, Neptune</td><td>Solar System Scope textures (solarsystemscope.com), CC BY 4.0</td><td>Based on NASA imagery and elevation data; unmapped areas filled in artistically, colours enhanced. View only</td></tr>
-        <tr><td>Loading animation: the solar system</td><td>The same Solar System Scope textures (CC BY 4.0), Viking MDIM 2.1 for Mars (colour warmed for the intro) and the CGI Moon Kit colour map</td><td>Rendered by Aero Atlas. Mars and the Moon are marked explorable; the other planets are dimmed: not explorable yet. Sizes, distances and speeds not to scale</td></tr>
+        <tr><td>Loading animation: the solar system</td><td>The same Solar System Scope textures (CC BY 4.0), Viking MDIM 2.1 for Mars (colour warmed for the intro) and the CGI Moon Kit colour map</td><td>Rendered by Aero Atlas. Mars and the Moon are marked explorable; the other planets are dimmed: not explorable yet. Distances and speeds not to scale; planet sizes compressed, the Moon shown at its true size beside Earth</td></tr>
         <tr><td>Planet positions</td><td>JPL Solar System Dynamics: approximate Keplerian elements (E. M. Standish)</td><td>Valid 1800–2050, projected onto the ecliptic. Sizes and distances not to scale; spin sped up</td></tr></table>
       <h3>THE MOON</h3>
       <table><tr><th>LAYER</th><th>MISSION / INSTRUMENT</th><th>PRODUCT</th></tr>

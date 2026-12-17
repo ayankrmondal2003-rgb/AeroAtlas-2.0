@@ -29,7 +29,9 @@ export const SOLAR_BODIES = [
 export const ORBIT_SPEEDS = [0, 0.25, 1, 5, 20]; // simulated days per second
 
 // display scale (scene units): compressed, not to scale
-export const dispRadius = (b) => (b.id === 'sun' ? 3.0 : 0.36 * (b.radiusKm / 6371) ** 0.45);
+// Planet sizes are compressed (power 0.45) so the giants don't swamp the view. The Moon is shown at
+// its true size next to Earth instead (1737.4 / 6371 km = 0.27): the pair reads at real proportion.
+export const dispRadius = (b) => (b.id === 'sun' ? 3.0 : b.parent ? 0.36 * (b.radiusKm / 6371) : 0.36 * (b.radiusKm / 6371) ** 0.45);
 export const dispDist = (au) => 7 + 8.5 * Math.sqrt(au);
 const MOON_DIST = 0.66; // Earth-Moon, scene units
 /** Display spin rate [rad/s]: real ratios compressed so the slowest still visibly turns. */
