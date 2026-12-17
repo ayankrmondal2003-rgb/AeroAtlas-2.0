@@ -329,6 +329,8 @@ body.compact .rec-btn, body.touch .rec-btn { display: none; }
 .mk.active .dot::after { content: ''; position: absolute; inset: -9px; border: 1px solid var(--hud); animation: ping 1.8s infinite; }
 @keyframes ping { 0% { transform: scale(.6); opacity: 1 } 100% { transform: scale(1.9); opacity: 0 } }
 .mk.hidden { opacity: 0; pointer-events: none; }
+.mk.active { z-index: 2; } /* explorable markers draw above view-only ones they overlap */
+.mk.lb-left .lb { left: auto; right: 12px; text-align: right; }
 .mk.crowd .lb { opacity: 0; pointer-events: none; }
 .mk.crowd:hover .lb { opacity: 1; }
 .mk .lb { transition: opacity .25s; }

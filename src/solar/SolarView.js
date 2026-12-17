@@ -106,8 +106,12 @@ export class SolarView {
     // the Moon rides on Earth's pivot (without Earth's tilt)
     const earth = this.bodies.get('earth'), moon = this.bodies.get('moon');
     earth.pivot.add(moon.pivot);
-    // explorable, so its orbit is drawn like Mars's: orange
-    earth.pivot.add(this.circle(MOON_DIST, 0xff8a3d, 0.75));
+    // explorable, so its orbit is drawn like Mars's: orange. Zoomed far out the real orbit shrinks
+    // below a pixel, so a ring of fixed on-screen size takes over and keeps the Moon highlighted.
+    this.moonOrbit = this.circle(MOON_DIST, 0xff8a3d, 0.75);
+    this.moonHalo = this.circle(1, 0xff8a3d, 0.75);
+    this.moonHalo.visible = false;
+    earth.pivot.add(this.moonOrbit, this.moonHalo);
     s.add(this.glow());
 
     this.orbitLines = new THREE.Group();
@@ -286,12 +290,25 @@ export class SolarView {
     const { dist, az, el } = this.cam;
     this.camera.position.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).multiplyScalar(dist).add(this.fpos);
     this.camera.lookAt(this.fpos);
+    this.updateMoonHalo();
 
     for (const it of this.labelItems) {
       const b = it.body;
       this.worldPos(b.id, it.world);
       it.world.y += b.r * 1.15;
     }
+  }
+
+  /** Keep the Moon's orange orbit at least ~14 px across on screen, like Mars's orbit. */
+  updateMoonHalo() {
+    if (!this.moonHalo) return;
+    const d = this.camera.position.distanceTo(this.worldPos('earth', _v));
+    const perPx = (2 * d * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2)) / Math.max(1, this.app.h);
+    const r = 14 * perPx;
+    const halo = r > MOON_DIST * 1.05;
+    this.moonHalo.visible = halo;
+    this.moonOrbit.visible = !halo;
+    if (halo) this.moonHalo.scale.setScalar(r);
   }
 
   // ------------------------------------------------------------------ camera

@@ -62,15 +62,25 @@ export class Labels {
     // declutter: higher-priority labels keep their text, colliding ones shrink to a marker
     shown.sort((a, b) => b.priority - a.priority);
     const boxes = [];
+    const dots = shown.filter((it) => it.el.classList.contains('active'))
+      .map((it) => ({ it, box: [it.screen.x - 10, it.screen.y - 10, it.screen.x + 10, it.screen.y + 10] }));
     for (const it of shown) {
       const lb = it.lb;
       if (!lb) continue;
       if (it.lbW == null || it.lbW === 0) it.lbW = lb.offsetWidth;
       const { x, y } = it.screen;
-      const b = [x - 6, y - 12, x + 14 + it.lbW, y + 18];
-      const hit = boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+      const over = (b, o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1];
+      const hits = (b) => boxes.some((o) => over(b, o));
+      // text should not cover another highlighted (explorable) marker's pulsing dot either
+      const onDot = (b) => dots.some((d) => d.it !== it && over(b, d.box));
+      // label on the right of its marker; if that collides, try the left before shrinking to a marker
+      const right = [x - 6, y - 12, x + 14 + it.lbW, y + 18], left = [x - 14 - it.lbW, y - 12, x + 6, y + 18];
+      const rightOk = !hits(right) && !onDot(right), leftOk = !hits(left) && !onDot(left);
+      const useLeft = !rightOk && leftOk;
+      const hit = !rightOk && !leftOk && hits(right);
+      it.el.classList.toggle('lb-left', useLeft);
       it.el.classList.toggle('crowd', hit);
-      if (!hit) boxes.push(b);
+      if (!hit) boxes.push(useLeft ? left : right);
     }
   }
 }
