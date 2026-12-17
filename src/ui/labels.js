@@ -73,14 +73,20 @@ export class Labels {
       const hits = (b) => boxes.some((o) => over(b, o));
       // text should not cover another highlighted (explorable) marker's pulsing dot either
       const onDot = (b) => dots.some((d) => d.it !== it && over(b, d.box));
-      // label on the right of its marker; if that collides, try the left before shrinking to a marker
-      const right = [x - 6, y - 12, x + 14 + it.lbW, y + 18], left = [x - 14 - it.lbW, y - 12, x + 6, y + 18];
-      const rightOk = !hits(right) && !onDot(right), leftOk = !hits(left) && !onDot(left);
-      const useLeft = !rightOk && leftOk;
-      const hit = !rightOk && !leftOk && hits(right);
-      it.el.classList.toggle('lb-left', useLeft);
+      // label on the right of its marker; if that collides, try the left before shrinking to a marker.
+      // Highlighted (explorable) markers also try above and below, and never lose their text.
+      const active = it.el.classList.contains('active');
+      const H = it.lbH || (it.lbH = lb.offsetHeight || 30);
+      const spot = (side, dy) => (side === 'l' ? [x - 14 - it.lbW, y - 12 + dy, x + 6, y - 12 + dy + H] : [x - 6, y - 12 + dy, x + 14 + it.lbW, y - 12 + dy + H]);
+      const tries = [['r', 0], ['l', 0]].concat(active ? [['r', 25], ['l', 25], ['r', -28], ['l', -28]] : []);
+      const pick = tries.find(([sd, dy]) => { const b = spot(sd, dy); return !hits(b) && !onDot(b); });
+      const hit = !pick && !active && hits(spot('r', 0));
+      const [sd, dy] = pick || ['r', 0];
+      it.el.classList.toggle('lb-left', sd === 'l');
+      it.el.classList.toggle('lb-down', dy > 0);
+      it.el.classList.toggle('lb-up', dy < 0);
       it.el.classList.toggle('crowd', hit);
-      if (!hit) boxes.push(useLeft ? left : right);
+      if (!hit) boxes.push(spot(sd, dy));
     }
   }
 }

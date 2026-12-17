@@ -331,6 +331,12 @@ body.compact .rec-btn, body.touch .rec-btn { display: none; }
 .mk.hidden { opacity: 0; pointer-events: none; }
 .mk.active { z-index: 2; } /* explorable markers draw above view-only ones they overlap */
 .mk.lb-left .lb { left: auto; right: 12px; text-align: right; }
+.mk.lb-down .lb { top: 16px; }
+.mk.lb-up .lb { top: -37px; }
+/* solar system: the explorable worlds' labels stay readable over orbit lines at any zoom */
+body.world-solar .mk.active .lb { background: rgba(8, 6, 5, .62); padding: 2px 7px 3px; border-radius: 4px; margin: -2px -7px 0; }
+body.world-solar .mk.active.lb-left .lb { margin: -2px -7px 0 0; }
+body.world-solar .mk.active .lb small { color: var(--hud-hi); font-weight: 600; }
 .mk.crowd .lb { opacity: 0; pointer-events: none; }
 .mk.crowd:hover .lb { opacity: 1; }
 .mk .lb { transition: opacity .25s; }
@@ -529,6 +535,8 @@ body.compact .wrist { bottom: max(calc(64px + env(safe-area-inset-bottom, 0px)),
 body.compact .reticle { width: 76px; height: 76px; }
 body.compact .mk .lb { font-size: 10.5px; letter-spacing: .1em; }
 body.compact .mk .lb small { display: none; }
+/* except the solar system's two explorable worlds: their "explorable · tap to …" line is the call to action */
+body.compact.world-solar .mk.active .lb small { display: block; font-size: 9.5px; letter-spacing: .08em; }
 body.compact .modal-card { padding: 20px 16px; max-height: 88vh; max-height: 88dvh; }
 body.compact .modal table { display: block; overflow-x: auto; }
 body.compact .loader-logo { font-size: 30px; letter-spacing: .22em; }
