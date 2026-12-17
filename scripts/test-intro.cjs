@@ -4,11 +4,11 @@ const vm = require('node:vm');
 const source = fs.readFileSync('src/ui/intro.js','utf8').replace('export function','function');
 const html = fs.readFileSync('index.html','utf8');
 const loaderHtml = html.slice(html.indexOf('<div id="loader"'), html.indexOf('<div id="modal"'));
-assert.match(loaderHtml, /src="\.\/media\/aeroatlas-intro.mp4" autoplay muted playsinline loop/);
+assert.match(loaderHtml, /src="\.\/media\/aeroatlas-intro-planets.mp4" autoplay muted playsinline loop/);
 assert(!/<button|loader-fallback|loader-video-toolbar|loader-bar/.test(loaderHtml));
 function setup(mode) {
   const classes = new Set();
-  const video = {src:'media/aeroatlas-intro.mp4', pause(){this.paused=true;}, removeAttribute(name){this[name]='';}, load(){}, play(){if(mode==='throw')throw Error('unsupported');return mode==='blocked'?Promise.reject(Error('blocked')):Promise.resolve();}};
+  const video = {src:'media/aeroatlas-intro-planets.mp4', pause(){this.paused=true;}, removeAttribute(name){this[name]='';}, load(){}, play(){if(mode==='throw')throw Error('unsupported');return mode==='blocked'?Promise.reject(Error('blocked')):Promise.resolve();}};
   const loader = {classList:{add:name=>classes.add(name)}};
   const log = {hidden:true};
   const context=vm.createContext({document:{getElementById:id=>({'loader':loader,'loader-video':video,'loader-log':log}[id])}});

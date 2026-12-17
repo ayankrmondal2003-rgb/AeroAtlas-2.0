@@ -1,18 +1,18 @@
 # AERO ATLAS
 
-## Explore Mars. Plan the EVA. Understand the cost of every step.
+## Explore the planets. Plan the EVA. Understand the cost of every step.
 
-**Interactive Martian Exploration & EVA Survival Planning System — Team 4 Loops**
+**Planet Exploration Platform & EVA Survival Planning System — Team 4 Loops**
 
-### [Launch Aero Atlas — Live Demo](https://aeroatlas.onrender.com)
+### [Launch Aero Atlas — Live Demo](https://aero-atlas.pages.dev)
 
-Aero Atlas connects planetary exploration, terrain analysis, mission planning and simulated surface operations in one browser application. Start with the Mars globe, descend into Jezero Crater, inspect the terrain, plan an expedition, then follow the astronaut from above or through a first-person helmet view.
+Aero Atlas connects planetary exploration, terrain analysis, mission planning and simulated surface operations in one browser application. Start in the solar system, pick Mars or the Moon, descend to Jezero Crater or a lunar south-pole site, inspect the terrain, plan an expedition, then follow the astronaut from above or through a first-person helmet view.
 
 Presented in the context of NASA Space Apps 2026 and the *Interplanetary Survival Guide: Martian Map* challenge. This is an independent educational prototype, not a certified operational tool or an agency endorsement.
 
 ## Short description
 
-Aero Atlas is a browser-based Mars exploration and EVA planning simulator by Team 4 Loops. It combines NASA-derived 3D terrain, oxygen-aware route planning, first-person exploration, archived MEDA weather, and a mission journal to help users understand how terrain, time, and resources shape a simulated Mars expedition.
+Aero Atlas is a browser-based planet exploration and EVA planning platform by Team 4 Loops. It opens on the whole solar system; Mars and the Moon can be explored on NASA-derived 3D terrain (HiRISE at Jezero, LOLA and LROC at the lunar south pole), with route planning, first-person moonwalks and Mars walks, archived MEDA weather, and mission journals that show how terrain, time and resources shape a simulated expedition.
 
 See [PROJECT_DESCRIPTION.md](PROJECT_DESCRIPTION.md) for a separate reusable description.
 
@@ -288,7 +288,7 @@ Serve the application over HTTP locally or HTTPS when hosted rather than opening
 
 ## Deployment
 
-**Live application: [https://aeroatlas.onrender.com](https://aeroatlas.onrender.com)**
+**Live application: [https://aero-atlas.pages.dev](https://aero-atlas.pages.dev)**
 
 The frontend build is published from `dist/`. The repository's Render configuration describes static hosting. Netlify functions are optional and are not executed by a Render static service. On a Netlify deployment, a server-side `NASA_API_KEY` can support the DONKI proxy; never include a private key in browser code. Advisory availability remains independent of terrain exploration.
 

@@ -123,7 +123,7 @@ export class Director {
     o.altTarget = 3.0;
     a.setOrbitLayer('visible');
 
-    this.cap('AERO ATLAS', 'Every NASA Mars mission, layered into one map', 4200);
+    this.cap('AERO ATLAS · MARS', 'First stop, Mars: every NASA Mars mission, layered into one map', 4200);
     await this.wait(4.5);
 
     a.setOrbitLayer('topo');
@@ -244,7 +244,7 @@ export class Director {
     a.toggleTerrainLayer('holo', true);
     a.toggleTerrainLayer('contour', true);
     s.autoOrbit = 0.05;
-    this.cap('AERO ATLAS · NASA SPACE APPS 2026', 'Aero Atlas plans the walk. Every sol counts.', 0);
+    this.cap('AERO ATLAS · NASA SPACE APPS 2026', 'Planet exploration: Aero Atlas plans the walk, on Mars and the Moon.', 0);
     await this.wait(6);
     a.toggleTerrainLayer('holo', false);
     a.toggleTerrainLayer('contour', false);

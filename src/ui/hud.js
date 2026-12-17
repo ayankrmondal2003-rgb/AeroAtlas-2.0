@@ -667,7 +667,7 @@ export class Hud {
   showSources() {
     $('modal-body').innerHTML = `
       <h2>DATA SOURCES & CREDITS</h2>
-      <p>Aero Atlas combines NASA and ESA Mars imagery, elevation models and archived observations with simulated EVA planning. The sources below credit the missions, instruments and research behind each layer. Route plans, suit telemetry and mission journals are simulation outputs, not real astronaut measurements.</p>
+      <p>Aero Atlas is a planet exploration platform: it combines NASA and ESA imagery, elevation models and archived observations of Mars and the Moon, and NASA views of the other planets, with simulated EVA planning. The sources below credit the missions, instruments and research behind each layer. Route plans, suit telemetry and mission journals are simulation outputs, not real astronaut measurements.</p>
       <p>Terrain datasets are processed from the public USGS Astrogeology archive. Jezero Weather uses archived Perseverance MEDA observations from NASA PDS; space-weather advisories use NASA DONKI model forecasts.</p>
       <h3>ORBIT VIEW</h3>
       <table><tr><th>LAYER</th><th>MISSION / INSTRUMENT</th><th>PRODUCT</th></tr>

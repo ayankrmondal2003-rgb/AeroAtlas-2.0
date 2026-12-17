@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "license": "Apache-2.0",
-  "description": "Interactive Martian Exploration & EVA Survival Planning System",
+  "description": "Planet exploration platform: the solar system, Mars and the Moon, with NASA terrain and EVA survival planning",
   "type": "module",
   "scripts": {
     "dev": "vite",

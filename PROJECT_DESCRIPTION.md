@@ -1,7 +1,7 @@
 # Aero Atlas — Short Project Description
 
-Aero Atlas is a browser-based Mars exploration and EVA planning simulator by Team 4 Loops. It combines NASA-derived 3D terrain, oxygen-aware route planning, first-person exploration, archived MEDA weather, and a mission journal to help users understand how terrain, time, and resources shape a simulated Mars expedition.
+Aero Atlas is a browser-based planet exploration and EVA planning platform by Team 4 Loops. It opens on the whole solar system; Mars and the Moon can be explored on NASA-derived 3D terrain (HiRISE at Jezero, LOLA and LROC at the lunar south pole), with route planning, first-person moonwalks and Mars walks, archived MEDA weather, and mission journals that show how terrain, time and resources shape a simulated expedition.
 
-**Live demo:** [aeroatlas.onrender.com](https://aeroatlas.onrender.com)
+**Live demo:** [aero-atlas.pages.dev](https://aero-atlas.pages.dev)
 
 **Team 4 Loops:** Arpan Biswas, Ayan Kumar Mondal, Aritra Adak, and Aritra Pal.
