@@ -962,3 +962,5 @@ body.compact .moon-wrap { grid-template-columns: 1fr; }
 .moonwalk .visor { background: radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, .55) 100%); }
 /* Mars clocks mean nothing on the Moon */
 body.world-moon .telemetry, body.world-solar .telemetry { visibility: hidden; }
+.marswalk-planner .wp .ds.wp-why { margin-top: 3px; font-size: 11px; color: var(--text-3); }
+.marswalk-planner .eva-note b { color: var(--hud-hi); }

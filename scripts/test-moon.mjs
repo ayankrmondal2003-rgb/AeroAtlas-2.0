@@ -65,6 +65,25 @@ test('LROC site photos: real NASA source, credited, cut on the site grid', { ski
   }
 });
 
+test('suggested EVAs: labelled as suggestions, on the grid, walkable', { skip: !installed.length && 'no lunar sites built' }, async () => {
+  const { suggestedStops } = await import('../src/ui/lunarPlanner.js').catch(() => ({}));
+  for (const r of installed) {
+    const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'data', r.manifest), 'utf8'));
+    const eva = m.suggestedEva;
+    if (!eva) continue; // optional (scripts/build_moon_evas.py)
+    assert.match(eva.note, /Nobody has walked here yet/, `${r.id} never presented as a real traverse`);
+    assert.match(eva.method, /LOLA/);
+    assert.equal(eva.stops[0].kind, 'lander', `${r.id} starts at the lander`);
+    assert.ok(eva.stops.length >= 2, `${r.id} has stops`);
+    for (const st of eva.stops) {
+      assert.ok(st.col >= 0 && st.col < m.width && st.row >= 0 && st.row < m.height, `${r.id} ${st.name} on the grid`);
+      assert.ok(st.slopeDeg <= eva.walkSlopeDeg && st.walkFromLanderM <= eva.radiusM, `${r.id} ${st.name} walkable and in range`);
+      assert.ok(st.why && st.why.length > 20, `${r.id} ${st.name} says why`);
+    }
+    if (suggestedStops) assert.equal(suggestedStops(m).length, eva.stops.length);
+  }
+});
+
 const globePath = path.join(MOON_DIR, 'globe', 'globe.json');
 test('lunar globe: NASA sources, orientation and polar cap', { skip: !fs.existsSync(globePath) && 'globe not built' }, () => {
   const g = JSON.parse(fs.readFileSync(globePath, 'utf8'));

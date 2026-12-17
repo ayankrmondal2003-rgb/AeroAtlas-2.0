@@ -113,5 +113,44 @@
   "normal.jpg": "dcf7608faec8057e662fbb1d4786c6d065e272579e928ffd141f76c41de46f09",
   "albedo.jpg": "3f7c718459d00c426eba34b28852b499c318aec85253441e3199111de7f41141"
  },
- "builtAt": "2026-12-16T17:48:22.913774+00:00"
+ "builtAt": "2026-12-16T17:48:22.913774+00:00",
+ "suggestedEva": {
+  "label": "Suggested EVA",
+  "note": "Picked by Aero Atlas from NASA data (LOLA terrain, LROC photo mosaic). Nobody has walked here yet: this is an Artemis III candidate region, not a historical traverse.",
+  "method": "Picked automatically (scripts/build_moon_evas.py) from the LOLA 5 m DEM on this 15.625 m grid and the LROC NAC average mosaic: walkable = slope <= 12\u00b0, stops within a 2 km walk of the lander.",
+  "walkSlopeDeg": 12.0,
+  "radiusM": 2000.0,
+  "stops": [
+   {
+    "kind": "lander",
+    "name": "Lander (suggested)",
+    "row": 530,
+    "col": 502,
+    "why": "Flattest bright high ground nearby: under 5\u00b0 over ~80 m, often sunlit in the LROC average mosaic",
+    "walkFromLanderM": 0.0,
+    "elevationM": 1949.7,
+    "slopeDeg": 4.0
+   },
+   {
+    "kind": "shadow",
+    "name": "Shadow edge",
+    "row": 514,
+    "col": 486,
+    "why": "Beside ground that stays near-black in the LROC average mosaic, likely permanently shadowed: a cold trap that may hold water ice",
+    "walkFromLanderM": 354.0,
+    "elevationM": 1948.8,
+    "slopeDeg": 4.0
+   },
+   {
+    "kind": "rough",
+    "name": "Rough ground",
+    "row": 632,
+    "col": 506,
+    "why": "Most textured walkable ground in the photo: boulders or fresh crater ejecta, a rock-sampling target",
+    "walkFromLanderM": 1762.0,
+    "elevationM": 1836.4,
+    "slopeDeg": 9.5
+   }
+  ]
+ }
 }

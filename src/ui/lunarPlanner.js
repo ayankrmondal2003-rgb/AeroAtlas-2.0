@@ -15,6 +15,15 @@ import { fmtDur } from '../lib/geo.js';
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+/** The site's suggested EVA (scripts/build_moon_evas.py) as planner stops; [] when the site has none. */
+export function suggestedStops(manifest) {
+  const eva = manifest?.suggestedEva;
+  if (!eva?.stops?.length) return [];
+  return eva.stops
+    .filter((s) => s.col >= 0 && s.col < manifest.width && s.row >= 0 && s.row < manifest.height)
+    .map((s) => ({ col: s.col, row: s.row, name: s.name, kind: s.kind, why: s.why, suggested: true }));
+}
+
 export class LunarPlanner {
   constructor(app, ops) {
     this.app = app;
@@ -95,7 +104,7 @@ export class LunarPlanner {
     const shade = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(Error('shade image missing')); im.src = url(dir + manifest.shade); });
     this.state = switchEnvironment(this.state, 'moon', manifest.regionId);
     this.region = { manifest, g, shade };
-    this.stops = [];
+    this.stops = suggestedStops(manifest); // like Mars's marked route: the site opens with its suggested EVA
   }
 
   compute() {

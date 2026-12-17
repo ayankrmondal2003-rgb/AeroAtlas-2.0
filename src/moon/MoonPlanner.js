@@ -12,6 +12,7 @@ import { unifiedHTML } from '../lib/unifiedReadiness.js';
 import { fmtUGy } from '../lib/radiation.js';
 import { scenariosFor } from '../data/radiationScenarios.js';
 import { renderProfile } from '../ui/profile.js';
+import { suggestedStops } from '../ui/lunarPlanner.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -78,8 +79,9 @@ export class MoonPlanner {
 
   remove(i) {
     this.stopSim();
-    this.lunar.stops.splice(i, 1);
-    if (this.lunar.stops[0]) this.lunar.stops[0].name = 'Lander (fictional)';
+    const st = this.lunar.stops;
+    st.splice(i, 1);
+    if (st[0] && st[0].kind !== 'lander') st[0] = { col: st[0].col, row: st[0].row, name: 'Lander (fictional)' };
     this.lunar.update();
   }
 
@@ -88,6 +90,19 @@ export class MoonPlanner {
     this.addMode = false;
     this.lunar.stops = [];
     this.lunar.update();
+  }
+
+  /** Put the site's suggested EVA back (it is what the site opens with). */
+  suggest() {
+    this.stopSim();
+    this.addMode = false;
+    this.lunar.stops = suggestedStops(this.lunar.region.manifest);
+    this.lunar.update();
+  }
+
+  get isSuggested() {
+    const st = this.lunar?.stops || [], sg = suggestedStops(this.lunar?.region?.manifest);
+    return sg.length > 0 && st.length === sg.length && st.every((s, i) => s.col === sg[i].col && s.row === sg[i].row);
   }
 
   set(opt, v) {
@@ -193,11 +208,12 @@ export class MoonPlanner {
       return;
     }
     const r = this.result, o = l.opts, tap = this.app.touch;
+    const eva = l.region.manifest.suggestedEva;
     const stops = l.stops.map((s, i) => {
       const xz = this.cellToXZ(s.col, s.row), view = w.view;
       const sl = view.slopeAt(xz.x, xz.z);
       return `<div class="wp"><div class="n"><span>${i + 1}</span></div>
-        <div class="wp-copy"><div class="nm"><span class="wp-name">${esc(s.name)}</span></div><div class="ds">${i === 0 ? 'EVA start · fictional lander / shelter' : 'science stop'} · ${fmtNum(view.elevAt(xz.x, xz.z))} m · slope ${sl == null ? '—' : sl.toFixed(0)}°</div></div>
+        <div class="wp-copy"${s.why ? ` title="${esc(s.why)}"` : ''}><div class="nm"><span class="wp-name">${esc(s.name)}</span></div><div class="ds">${i === 0 ? (s.kind === 'lander' ? 'EVA start · suggested landing spot' : 'EVA start · fictional lander / shelter') : s.why ? 'suggested stop' : 'science stop'} · ${fmtNum(view.elevAt(xz.x, xz.z))} m · slope ${sl == null ? '—' : sl.toFixed(0)}°</div>${s.why ? `<div class="ds wp-why">${esc(s.why)}</div>` : ''}</div>
         <button class="x" data-mprm="${i}" title="Remove stop">✕</button>
       </div>`;
     }).join('') || `<div class="sub">${tap ? 'Tap' : 'Click'} <b>+ ADD STOP</b>, then the terrain: the first point is the lander, the next ones are stops.</div>`;
@@ -237,12 +253,14 @@ export class MoonPlanner {
         <button class="btn planner-weather" id="mp-site">${esc(w.site.shortName.toUpperCase())} · LOLA 5 M<small>Site facts, other sites and the polar map below</small></button>
         <div class="ctl goal"><label for="mp-mode">Route</label><select id="mp-mode"><option value="gentle" ${o.costMode === 'gentle' ? 'selected' : ''}>Gentlest slopes</option><option value="distance" ${o.costMode === 'distance' ? 'selected' : ''}>Shortest distance</option></select></div>
         <div class="assump">${o.costMode === 'gentle' ? 'Least-effort path: detours around steep ground where it can.' : 'Shortest path that still stays under the slope limit.'} A* on the LOLA DEM, same solver as the Marswalk.</div>
+        ${eva ? `<div class="assump eva-note">${this.isSuggested ? `<b>Suggested EVA.</b> ${esc(eva.note)} Change it freely: add or remove stops, or CLEAR to start your own.` : `Your own plan. <b>SUGGESTED EVA</b> puts back the route picked for this site from NASA data.`}</div>` : ''}
         <div id="wps">${stops}</div>
         <div class="btn-row planner-primary-actions">
           <button class="btn small ${this.addMode ? 'primary' : ''}" id="mp-add">${this.addMode ? (tap ? 'TAP MAP…' : 'CLICK MAP…') : '+ ADD STOP'}</button>
           <button class="btn small ${this.sim ? 'primary' : ''}" id="mp-sim" ${r && !r.failed ? '' : 'disabled'}>${this.sim ? '■ STOP EVA' : '▶ SIMULATE EVA'}</button>
-          <button class="btn small" id="mp-reset">RESET</button>
+          <button class="btn small" id="mp-reset" title="Clear every stop">CLEAR</button>
         </div>
+        ${eva && !this.isSuggested ? '<button class="btn small" id="mp-suggest" style="width:100%;margin-top:6px">↺ SUGGESTED EVA</button>' : ''}
         <div class="seg"><button id="mp-ret" class="${o.returnToStart ? 'on' : ''}">RETURN TO LANDER</button><button id="mp-follow" class="${this.follow ? 'on' : ''}">FOLLOW CAM</button></div>
         <button class="btn fpv-btn" id="mp-walk" title="Stand on the terrain at eye height (F)">◉ HELMET VIEW · WALK IT</button>
       </div>
@@ -259,7 +277,7 @@ export class MoonPlanner {
         </select></div>
         <div class="ctl"><label>Time per stop</label><output>${o.stopMin} min</output><input type="range" id="mp-stop" min="5" max="60" step="5" value="${o.stopMin}"></div>
         <div class="ctl"><label for="mp-scn">Radiation scenario</label><select id="mp-scn">${scn.map((s) => `<option value="${s.id}" ${s.id === l.scenarioId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
-        <div class="assump">Lunar gravity ${(1.62).toFixed(2)} m/s². Speed is your input, not a model: Apollo crews averaged roughly 0.5–1 m/s on foot. The lander and shelter are fictional training points. Route = A* on the LRO LOLA 5 m DEM${r && !r.failed ? `, ${r.path.length} cells` : ''}; the same plan shows in Mission Ops › Moon.</div>
+        <div class="assump">Lunar gravity ${(1.62).toFixed(2)} m/s². Speed is your input, not a model: Apollo crews averaged roughly 0.5–1 m/s on foot. The lander is a training point${eva ? ': the suggested one is picked from NASA terrain, nobody has landed there yet' : ' (fictional)'}. Route = A* on the LRO LOLA 5 m DEM${r && !r.failed ? `, ${r.path.length} cells` : ''}; the same plan shows in Mission Ops › Moon.</div>
       </div>
       ${w.siteSections()}`;
 
@@ -271,6 +289,7 @@ export class MoonPlanner {
     $('mp-add').onclick = () => { this.addMode = !this.addMode; this.stopSim(); this.render(); if (this.addMode) hud.closeSheet(); };
     $('mp-sim').onclick = () => { hud.closeSheet(); this.sim ? this.stopSim() : this.startSim(); };
     $('mp-reset').onclick = () => this.reset();
+    if ($('mp-suggest')) $('mp-suggest').onclick = () => this.suggest();
     $('mp-ret').onclick = () => this.set('returnToStart', !o.returnToStart);
     $('mp-follow').onclick = () => { this.follow = !this.follow; $('mp-follow').classList.toggle('on', this.follow); };
     $('mp-walk').onclick = () => this.walkIt();

@@ -336,9 +336,23 @@ export class MoonWorld {
     const plan = this.plans.get(this.site.id);
     if (plan) this.drawPlan(plan);
     this.renderHud();
-    this.planner.attach(); // route grid loads in the background; the panel fills in when it is ready
+    const attached = this.planner.attach(); // route grid loads in the background; the panel fills in when it is ready
     app.hud.toast(`${this.site.shortName.toUpperCase()} · LOLA 5 M PER PIXEL`);
     await view.flyTo(view.overview(), 2.6);
+    // like Jezero's marked traverse: open on the site's suggested EVA, so its route is in view
+    await attached;
+    if (this.view === view && this.level === 'site' && !this.walk.active && this.planner.isSuggested) await this.frameRoute(2);
+  }
+
+  /** Fly the camera to frame the route drawn on this site. */
+  async frameRoute(seconds = 1.6) {
+    const v = this.view, xz = v?.routeXZ;
+    if (!xz || xz.length < 2) return;
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const p of xz) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, o = v.overview();
+    const dist = Math.min(o.dist, Math.max(1.6, Math.hypot(x1 - x0, z1 - z0) * 1.7));
+    await v.flyTo({ ...o, target: new THREE.Vector3(cx, v.yAt(cx, cz), cz), dist }, seconds);
   }
 
   /** From a site back up to the lunar globe. */
@@ -496,7 +510,7 @@ export class MoonWorld {
   showPlan(regionId, manifest, path, stops) {
     const k = manifest.cellSizeM / 1000, W = manifest.width, H = manifest.height;
     const toXZ = ([c, r]) => ({ x: (c + 0.5 - W / 2) * k, z: (r + 0.5 - H / 2) * k });
-    const plan = path && path.length > 1 ? { xz: path.filter((_, i) => i % 2 === 0 || i === path.length - 1).map(toXZ), stops: stops.map((s) => toXZ([s.col, s.row])) } : null;
+    const plan = path && path.length > 1 ? { xz: path.filter((_, i) => i % 2 === 0 || i === path.length - 1).map(toXZ), stops: stops.map((s) => ({ ...toXZ([s.col, s.row]), name: s.name, suggested: !!s.suggested })) } : null;
     if (plan) this.plans.set(regionId, plan); else this.plans.delete(regionId);
     if (this.view && this.site?.id === regionId) this.drawPlan(plan);
   }
@@ -507,9 +521,11 @@ export class MoonWorld {
     this.planItems = [];
     if (!plan) { v.setRoute(null); return; }
     v.setRoute(plan.xz);
+    const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
     this.planItems = plan.stops.map((s, i) => {
+      const name = s.suggested ? s.name : i === 0 ? 'START' : `STOP ${i}`;
       const it = this.app.labels.add('moon', {
-        className: 'poi k-geology', html: `<div class="dot"></div><div class="lb">${i === 0 ? 'START' : `STOP ${i}`}<small>Mission Ops plan</small></div>`,
+        className: 'poi k-geology', html: `<div class="dot"></div><div class="lb">${esc(String(name).toUpperCase())}<small>${s.suggested ? `Suggested EVA · ${i === 0 ? 'start' : `stop ${i}`}` : 'Your plan'}</small></div>`,
         world: new THREE.Vector3(), priority: 4,
       });
       it.xz = s;
