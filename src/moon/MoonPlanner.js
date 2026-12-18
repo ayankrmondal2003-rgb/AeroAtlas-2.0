@@ -45,20 +45,29 @@ export class MoonPlanner {
     const l = this.lunar, site = this.world.site;
     if (!l || !site) return;
     if (this.ready) { l.update(); return; }
+    // the HUD and showSite() both ask for it on landing: load the grid once, not twice
+    if (this.loading === site.id && this.attaching) return this.attaching;
     this.stopSim();
     const entry = this.world.index.find((r) => r.id === site.id);
     this.loading = site.id;
-    try {
-      await l.loadRegion(entry);
-      l.wantRegion = site.id;
-    } catch (e) {
-      console.error(e);
-      this.failedFor = site.id;
-      this.app.hud.toast(`ROUTE PLANNER UNAVAILABLE · ${String(e.message || e).toUpperCase()}`, 4000);
-    } finally {
-      this.loading = null;
-    }
-    if (this.world.site?.id === site.id) { l.update(); this.render(); }
+    this.attaching = (async () => {
+      try {
+        // building the grid and planning the route are a few 100 ms of solid CPU: wait for
+        // the landing camera move to finish so they don't stutter it
+        await this.world.settled;
+        await l.loadRegion(entry);
+        l.wantRegion = site.id;
+      } catch (e) {
+        console.error(e);
+        this.failedFor = site.id;
+        this.app.hud.toast(`ROUTE PLANNER UNAVAILABLE · ${String(e.message || e).toUpperCase()}`, 4000);
+      } finally {
+        this.loading = null;
+        this.attaching = null;
+      }
+      if (this.world.site?.id === site.id) { l.update(); this.render(); }
+    })();
+    return this.attaching;
   }
 
   // ------------------------------------------------------------------ edits

@@ -72,6 +72,7 @@ export class MissionOps {
     const panel = $('ops-panel');
     ({ compare: () => this.renderCompare(panel), missions: () => this.renderMissions(panel), workspace: () => this.renderWorkspace(panel),
       plan: () => this.renderPlan(panel), moon: () => this.renderMoon(panel), report: () => this.renderReport(panel) })[this.tab]();
+    this.app.hud?.updateAccount?.(this);
   }
 
   status(msg, bad = false) {
@@ -220,6 +221,14 @@ export class MissionOps {
       c.user = c.backend.currentUser();
       if (c.user) await this.loadCloud();
     }
+    if (!c.user && c.backend.redirects) {
+      panel.innerHTML = `<form id="ops-login" class="ops-login"><p>Sign in to your school's workspace with <b>SSOJet</b>.</p>
+        <input type="email" id="ops-email" autocomplete="username" placeholder="School email (optional)" aria-label="School email">
+        <button class="btn small primary" type="submit">SIGN IN / SIGN UP</button>
+        <p class="muted">A school email takes you straight to your school's own sign-in (single sign-on). New here? Create your account on the next page. Exploring stays free without an account.</p></form><div id="ops-status" class="ops-status" role="status" aria-live="polite"></div>`;
+      $('ops-login').onsubmit = (e) => { e.preventDefault(); this.status('Opening SSOJet sign-in…'); c.backend.signIn($('ops-email').value); };
+      return;
+    }
     if (!c.user) {
       panel.innerHTML = `<form id="ops-login" class="ops-login"><p>Sign in to your institution's workspace.</p>
         <input type="email" id="ops-email" autocomplete="username" placeholder="Email" required aria-label="Email">
@@ -239,12 +248,14 @@ export class MissionOps {
     panel.innerHTML = `<div class="ops-row"><label>Workspace <select id="ops-ws">${c.memberships.map((m) => `<option value="${m.id}" ${m.id === c.workspaceId ? 'selected' : ''}>${esc(m.name)} (${esc(m.role)})</option>`).join('')}</select></label>
         ${can(role, 'create') ? '<button class="btn small primary" id="ops-ws-save">SAVE CURRENT PLAN HERE</button>' : '<span class="muted">Viewer: read only</span>'}
         ${this.opened?.repo === 'cloud' && this.opened.canEdit ? '<button class="btn small" id="ops-ws-upd">SAVE CHANGES</button>' : ''}${this.signOutBtn()}</div>
-      <div id="ops-status" class="ops-status ${c.error ? 'bad' : ''}" role="status" aria-live="polite">${esc(c.error || `Signed in as ${c.user.email}`)}</div>
+      <div id="ops-status" class="ops-status ${c.error ? 'bad' : ''}" role="status" aria-live="polite">${esc(c.error || `Signed in as ${c.user.name && c.user.name !== c.user.email ? `${c.user.name} (${c.user.email})` : c.user.email} · ${role}`)}</div>
       <table class="ops-table"><tr><th>Title</th><th>Body</th><th>Verdict</th><th>Updated</th><th></th></tr>
       ${c.missions.map((m) => `<tr><td>${esc(m.title)}${m.createdBy === c.user.id ? ' <span class="tag">YOURS</span>' : ''}</td><td>${esc(m.body)}</td><td>${esc(m.status)}</td><td>${esc(String(m.updatedAt).slice(0, 16).replace('T', ' '))}</td>
         <td class="ops-actions"><button class="btn small" data-copen="${m.id}">OPEN</button>${can(role, 'create') ? `<button class="btn small" data-cdup="${m.id}">DUPLICATE</button>` : ''}${can(role, 'archive', { ownsMission: m.createdBy === c.user.id }) ? `<button class="btn small" data-carch="${m.id}">ARCHIVE</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No shared missions yet.</td></tr>'}</table>
-      <p class="muted">Access is enforced by row-level security in the database; hidden buttons are only a convenience.</p>`;
+      <p class="muted">${c.backend.name === 'ssojet' ? 'Signed in with SSOJet. The server checks your role on every request; hidden buttons are only a convenience.' : 'Access is enforced by row-level security in the database; hidden buttons are only a convenience.'}</p>
+      ${c.backend.members && can(role, 'manageTraining') ? '<div id="ops-members"></div>' : ''}`;
     this.bindSignOut();
+    if ($('ops-members')) this.renderMembers($('ops-members'), role);
     const guard = async (fn) => { try { await fn(); } catch (e) { this.status(e instanceof ConflictError ? e.message : e.message, true); } };
     $('ops-ws').onchange = (e) => { c.workspaceId = e.target.value; this.opened = null; this.render(); };
     if ($('ops-ws-save')) $('ops-ws-save').onclick = () => guard(async () => {
@@ -264,6 +275,39 @@ export class MissionOps {
     }); });
     panel.querySelectorAll('[data-cdup]').forEach((b) => { b.onclick = () => guard(async () => { await repo.duplicate(b.dataset.cdup); this.render(); }); });
     panel.querySelectorAll('[data-carch]').forEach((b) => { b.onclick = () => guard(async () => { await repo.archive(b.dataset.carch); this.render(); }); });
+  }
+
+  /** Owners and instructors see who is in the school; owners can invite. Both are checked again by the server. */
+  async renderMembers(box, role) {
+    const c = this.cloud;
+    box.innerHTML = '<h3>MEMBERS</h3><p class="muted">Loading members from SSOJet…</p>';
+    let rows;
+    try { rows = await c.backend.members(c.workspaceId); } catch (e) { box.innerHTML = `<h3>MEMBERS</h3><p class="muted">${esc(e.message)}</p>`; return; }
+    box.innerHTML = `<h3>MEMBERS</h3><table class="ops-table"><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr>
+      ${rows.map((m) => `<tr><td>${esc(m.name || '—')}</td><td>${esc(m.email || '—')}</td><td>${esc(m.role)}</td><td>${esc(m.status)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No members yet.</td></tr>'}</table>
+      ${can(role, 'manageMembers') ? `<form id="ops-invite" class="ops-row"><input type="email" id="ops-inv-email" placeholder="Invite by email" required aria-label="Email to invite">
+        <select id="ops-inv-role" aria-label="Role"><option value="member">Student (member)</option><option value="instructor">Teacher (instructor)</option><option value="viewer">Viewer</option></select>
+        <button class="btn small primary" type="submit">INVITE</button></form>` : '<p class="muted">Only the workspace owner can invite people.</p>'}`;
+    if ($('ops-invite')) $('ops-invite').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const r = await c.backend.invite(c.workspaceId, $('ops-inv-email').value, $('ops-inv-role').value);
+        this.status(r.emailSent ? `Invitation emailed to ${r.email} as ${r.role}.` : `Invitation created for ${r.email}; SSOJet did not send the email.`);
+        $('ops-inv-email').value = '';
+      } catch (err) { this.status(err.message, true); }
+    };
+  }
+
+  /** At start-up with SSOJet: pick up the session the sign-in redirect left, so plans and roles apply app-wide. */
+  async initCloud() {
+    const c = this.cloud;
+    this.ssojet = true; // show the account chip even if the server is unreachable: clicking it explains why
+    try {
+      c.backend ||= await getBackend();
+      c.user = c.backend?.currentUser() || null;
+      if (c.user) await this.loadCloud();
+    } catch (e) { c.error = e.message; }
+    this.app.hud?.updateAccount?.(this);
   }
 
   async loadCloud() {

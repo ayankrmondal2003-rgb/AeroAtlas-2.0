@@ -19,5 +19,7 @@ export default defineConfig(({ command }) => ({
   base: './',
   define: { __DATA_V__: command === 'serve' ? '(globalThis.__aaDataV ||= "dev" + Date.now().toString(36))' : JSON.stringify(dataVersion()) },
   build: { chunkSizeWarningLimit: 1500, assetsInlineLimit: 0 },
-  server: { host: true },
+  // /auth and /api are the SSOJet server (Pages Functions). In development they run in
+  // `npm run functions:dev` on :8788; see docs/SSOJET.md.
+  server: { host: true, proxy: { '/auth': 'http://127.0.0.1:8788', '/api': 'http://127.0.0.1:8788' } },
 }));

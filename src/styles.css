@@ -1029,3 +1029,11 @@ body.compact .story-bar .st-who span, body.compact .story-bar .st-ch { display: 
 .story-bar.min .st-avatar { width: 30px; height: 30px; }
 .story-bar.min .st-ch { margin-left: 0; }
 .story-bar.min .st-ctl { gap: 6px; }
+
+/* SSOJet account chip in the top bar (only in VITE_BACKEND=ssojet builds) */
+.account-btn { margin-left: 10px; flex: none; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.15; pointer-events: auto; }
+.account-btn[hidden] { display: none; }
+.account-btn small { font-size: 9px; letter-spacing: .08em; color: var(--hud-dim); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-btn.signed-in { border-color: var(--data-dim); }
+.account-btn.signed-in .acct-name { color: var(--data); }
+body.compact .account-btn small { display: none; }

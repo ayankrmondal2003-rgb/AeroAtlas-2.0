@@ -21,6 +21,7 @@ import { CRATER_VIEW_POIS, SITE_POIS, DEFAULT_PLAN, MISSION_GOALS } from './data
 import { fmtNum } from './lib/geo.js';
 import { SolarShield } from './ui/solarShield.js';
 import { MissionOps } from './ui/missionOps.js';
+import { backendName } from './lib/backend.js';
 import { MoonWorld } from './moon/MoonWorld.js';
 import { SolarView } from './solar/SolarView.js';
 
@@ -141,6 +142,7 @@ class App {
 
     this.solarShield = new SolarShield(this, 'mars');
     this.missionOps = new MissionOps(this);
+    if (backendName() === 'ssojet') this.missionOps.initCloud(); // pick up an SSOJet session after the sign-in redirect
     // the Moon: LOLA south-pole sites, loaded only when the user goes there
     this.moon = new MoonWorld(this);
     this.solar = new SolarView(this);

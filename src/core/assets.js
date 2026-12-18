@@ -128,9 +128,30 @@ async function greyPNG(src) {
   return out;
 }
 
+/**
+ * One texture, decoded off the main thread where the browser can (same path the startup
+ * loader uses). The bitmap is flipped during decode, so flipY stays off; the texture says
+ * so in userData.flippedBitmap for code that reads the pixels back.
+ */
+export async function loadTexture(src) {
+  if (!bitmapSupported()) return new THREE.TextureLoader().loadAsync(src);
+  const blob = await fetch(src).then((r) => { if (!r.ok) throw Error(`${src}: HTTP ${r.status}`); return r.blob(); });
+  const bmp = await createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const t = new THREE.Texture(bmp);
+  t.flipY = false;
+  t.userData.flippedBitmap = true;
+  t.needsUpdate = true;
+  t.addEventListener('dispose', () => bmp.close?.());
+  return t;
+}
+
 /** 16-bit heights packed into a lossless PNG: value = R * 256 + G. */
 export async function heightPNG(src) {
-  const blob = await fetch(src).then((r) => r.blob());
+  return heightFromBlob(await fetch(src).then((r) => r.blob()));
+}
+
+/** heightPNG() for bytes already fetched (lets a caller download now and decode later). */
+export async function heightFromBlob(blob) {
   const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const c = document.createElement('canvas');
   c.width = bmp.width;

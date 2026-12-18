@@ -1,8 +1,9 @@
 // Cloud backend selection. The app runs in guest/local mode unless one is configured.
 //
-//   VITE_BACKEND=firebase | supabase   (optional; picks one explicitly)
+//   VITE_BACKEND=firebase | supabase | ssojet   (optional; picks one explicitly)
 //   Firebase: VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_APP_ID
 //   Supabase: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY
+//   SSOJet:   no browser values at all; its secrets live on the server (server/app.js, docs/SSOJET.md)
 // Without VITE_BACKEND, Firebase wins when both are configured. All these browser values are
 // public by design; never put an admin/service-role key in a VITE_ variable.
 //
@@ -33,6 +34,7 @@ export function backendName() {
   const hasSupabase = !!(e.VITE_SUPABASE_URL && e.VITE_SUPABASE_PUBLISHABLE_KEY);
   if (wanted === 'firebase') return hasFirebase ? 'firebase' : null;
   if (wanted === 'supabase') return hasSupabase ? 'supabase' : null;
+  if (wanted === 'ssojet') return 'ssojet';
   return hasFirebase ? 'firebase' : hasSupabase ? 'supabase' : null;
 }
 
@@ -44,6 +46,9 @@ export function getBackend() {
   if (!name) return Promise.resolve(null);
   pending ||= name === 'firebase'
     ? import('./firebaseBackend.js').then((m) => m.createFirebaseBackend(firebaseConfig()))
-    : import('./supabaseBackend.js').then((m) => m.createSupabaseBackend());
+    : name === 'ssojet'
+      ? import('./ssojetBackend.js').then((m) => m.createSsojetBackend())
+      : import('./supabaseBackend.js').then((m) => m.createSupabaseBackend());
+  pending.catch(() => { pending = null; }); // a failed load can be retried
   return pending;
 }

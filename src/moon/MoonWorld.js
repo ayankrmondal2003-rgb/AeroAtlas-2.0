@@ -9,7 +9,7 @@
 // runs exactly as before.
 import * as THREE from 'three';
 import { TerrainView } from '../terrain/TerrainView.js';
-import { url, heightPNG } from '../core/assets.js';
+import { url, heightFromBlob, loadTexture } from '../core/assets.js';
 import { validateLunarManifest, MOON } from '../environments/moon.js';
 import { fmtNum, fmtLat, fmtLon } from '../lib/geo.js';
 import { polarStereoInverse, polarStereoForward, maxSunElevationDeg, sunVector } from './polar.js';
@@ -105,12 +105,21 @@ export class MoonWorld {
 
   // ------------------------------------------------------------------ loading
   async buildView(entry) {
+    const view = await this.assembleView(entry, await this.loadSite(entry));
+    await this.warm(view);
+    return view;
+  }
+
+  /**
+   * Download and decode a site's files. Everything here is off the main thread (fetch,
+   * bitmap decode), so it can run while the globe is still flying.
+   */
+  async loadSite(entry) {
     const manifest = await fetch(url(entry.manifest)).then((r) => { if (!r.ok) throw Error(`${entry.manifest}: HTTP ${r.status}`); return r.json(); });
     const errs = validateLunarManifest(manifest);
     if (errs.length) throw Error(errs.join('; '));
     if (!manifest.detail?.normal) throw Error('site was built without 3D detail maps: rerun scripts/build_moon_sites.py');
     const dir = entry.manifest.replace(/terrain\.json$/, '');
-    const loader = new THREE.TextureLoader();
     const maxAniso = this.app.renderer.capabilities.getMaxAnisotropy();
     const prep = (t) => {
       t.colorSpace = THREE.NoColorSpace;
@@ -120,15 +129,21 @@ export class MoonWorld {
     };
     const ph = manifest.detail.photo;
     const phFile = ph && (this.app.tier.name === 'high' ? ph.files.hi : ph.files['4k']);
-    const [heights, normal, slope, albedo, photo] = await Promise.all([
-      heightPNG(url(dir + manifest.heightmap)),
-      loader.loadAsync(url(dir + manifest.detail.normal)).then(prep),
-      loader.loadAsync(url(dir + manifest.detail.slope)).then(prep),
+    const [heightBlob, normal, slope, albedo, photo] = await Promise.all([
+      fetch(url(dir + manifest.heightmap)).then((r) => { if (!r.ok) throw Error(`${manifest.heightmap}: HTTP ${r.status}`); return r.blob(); }),
+      loadTexture(url(dir + manifest.detail.normal)).then(prep),
+      loadTexture(url(dir + manifest.detail.slope)).then(prep),
       // regolith grey x ambient occlusion from the same DEM (older builds: flat grey)
-      manifest.detail.albedo ? loader.loadAsync(url(dir + manifest.detail.albedo)).then((t) => { prep(t); t.colorSpace = THREE.SRGBColorSpace; return t; }) : null,
+      manifest.detail.albedo ? loadTexture(url(dir + manifest.detail.albedo)).then((t) => { prep(t); t.colorSpace = THREE.SRGBColorSpace; return t; }) : null,
       // real LROC NAC photograph cut on the same projected bounds (scripts/build_moon_photos.py)
-      phFile ? loader.loadAsync(url(dir + phFile)).then((t) => { prep(t); t.colorSpace = THREE.SRGBColorSpace; return t; }).catch((e) => { console.warn('LROC photo failed to load', e); return null; }) : null,
+      phFile ? loadTexture(url(dir + phFile)).then((t) => { prep(t); t.colorSpace = THREE.SRGBColorSpace; return t; }).catch((e) => { console.warn('LROC photo failed to load', e); return null; }) : null,
     ]);
+    return { manifest, heightBlob, normal, slope, albedo, photo };
+  }
+
+  /** Build the 3D site from loadSite()'s files: CPU-heavy, so call it while the camera is still. */
+  async assembleView(entry, { manifest, heightBlob, normal, slope, albedo, photo }) {
+    const heights = await heightFromBlob(heightBlob);
     if (heights.length !== manifest.width * manifest.height) throw Error('heightmap size does not match manifest');
     const b = manifest.bounds, el = manifest.elevation;
     const meta = {
@@ -164,6 +179,38 @@ export class MoonWorld {
     view.camera.fov = this.baseFov();
     view.camera.updateProjectionMatrix();
     return view;
+  }
+
+  /**
+   * Compile a view's shaders and upload its textures before it is shown, the way Mars warms
+   * up behind the loading screen. Without this the first frame of a fade or dive does all of
+   * it at once and the picture freezes for a second.
+   */
+  async warm(view) {
+    const r = this.app.renderer;
+    const frame = () => new Promise((res) => requestAnimationFrame(() => res()));
+    view.update(0.016);
+    // upload the big maps one per frame rather than all in a single long one
+    const texs = new Set();
+    view.scene.traverse((o) => {
+      for (const m of [o.material].flat()) {
+        if (!m) continue;
+        for (const v of Object.values(m)) if (v?.isTexture) texs.add(v);
+        for (const u of Object.values(m.uniforms || {})) for (const v of [u.value].flat()) if (v?.isTexture) texs.add(v);
+      }
+    });
+    for (const t of texs) {
+      if (!t.image || t.isRenderTargetTexture) continue;
+      r.initTexture(t);
+      await frame();
+    }
+    try { await r.compileAsync(view.scene, view.camera); } catch { /* older drivers: the render below compiles */ }
+    const rt = this.warmRT ??= new THREE.WebGLRenderTarget(64, 64);
+    const prev = r.getRenderTarget();
+    r.setRenderTarget(rt);
+    r.render(view.scene, view.camera);
+    r.setRenderTarget(prev);
+    await frame();
   }
 
   disposeView(v) {
@@ -232,7 +279,7 @@ export class MoonWorld {
       g.camera.fov = app.orbit.camera.fov;
       g.camera.updateProjectionMatrix();
       g.spin = g.spinFor({ lat: 0, lon: 20 });
-      g.update(0);
+      await this.warm(g); // shaders + 8k maps on the GPU before the fade starts
       app.hud.prompt(null);
       app.hud.clearPanels();
       app.sound?.whoosh?.(2.4);
@@ -268,10 +315,14 @@ export class MoonWorld {
       app.hud.clearPanels();
       app.hud.closeSheet();
       app.hud.reticle(true);
-      const pending = this.buildView(entry); // load while flying
+      // download and decode while flying (off the main thread); build and warm the 3D site
+      // only once the globe has stopped, so none of that heavy work lands mid-flight
+      const files = this.loadSite(entry);
+      files.catch(() => {}); // awaited below; don't report it as unhandled meanwhile
       app.hud.prompt(`<span class="big">${esc(name)}</span>TARGET LOCKED · LOADING LOLA 5 M TERRAIN`);
       await g.flyTo(entry.center, 0.07);
-      const view = await pending;
+      const view = await this.assembleView(entry, await files);
+      await this.warm(view);
       const handover = app.fillDist(view);
       app.sound?.lock?.();
       app.sound?.whoosh?.(3);
@@ -339,10 +390,12 @@ export class MoonWorld {
     view.pulse(0, 0);
     const plan = this.plans.get(this.site.id);
     if (plan) this.drawPlan(plan);
+    const fly = view.flyTo(view.overview(), 2.6);
+    this.settled = fly; // the route grid waits for this camera move (MoonPlanner.attach)
     this.renderHud();
     const attached = this.planner.attach(); // route grid loads in the background; the panel fills in when it is ready
     app.hud.toast(`${this.site.shortName.toUpperCase()} · LOLA 5 M PER PIXEL`);
-    await view.flyTo(view.overview(), 2.6);
+    await fly;
     // like Jezero's marked traverse: open on the site's suggested EVA, so its route is in view
     await attached;
     if (this.view === view && this.level === 'site' && !this.walk.active && this.planner.isSuggested) await this.frameRoute(2);

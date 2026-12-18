@@ -402,6 +402,7 @@ export class TerrainView {
 
   /** Tween the camera to {target, dist, el, az}. */
   flyTo(goal, dur = 2.0, easing = ease.inOut) {
+    this.zoomLeft = null; // a flight overrides any wheel zoom still easing in
     const s = { target: this.cam.target.clone(), dist: this.cam.dist, el: this.cam.el, az: this.cam.az };
     const g = { target: goal.target ? goal.target.clone() : s.target.clone(), dist: goal.dist ?? s.dist, el: goal.el ?? s.el, az: goal.az ?? s.az };
     this.mode = 'fly';
@@ -414,6 +415,7 @@ export class TerrainView {
   }
 
   topDown(x, z, dist) {
+    this.zoomLeft = null;
     this.cam.target.set(x, this.yAt(x, z), z);
     this.cam.dist = dist;
     this.cam.el = Math.PI / 2 - 0.0015;
@@ -439,29 +441,45 @@ export class TerrainView {
     const dy = e.deltaY * (e.deltaMode === 1 ? 30 : 1);
     this.lastUser = this.time;
     const [dMin, dMax] = this.cfg.dist;
-    if (dy > 0 && this.cam.dist >= dMax * 0.98) {
+    // the wheel sets where the zoom is going; update() eases the camera there, like the globes
+    const z = this.zoomLeft ??= { ld: 0, x: 0, z: 0 };
+    const goal = this.cam.dist * Math.exp(z.ld);
+    if (dy > 0 && goal >= dMax * 0.98) {
       this.pushOut += dy;
       if (this.pushOut > 260) { this.pushOut = 0; this.app.exitUp(this); }
       return;
     }
     this.pushOut = 0;
-    if (dy < 0 && this.canEnterChild && this.cam.dist <= this.cfg.childEnterDist) {
+    if (dy < 0 && this.canEnterChild && goal <= this.cfg.childEnterDist) {
       this.pushIn += -dy;
       if (this.pushIn > 260) { this.pushIn = 0; this.app.enterSite(); }
       return;
     }
     this.pushIn = Math.max(0, this.pushIn - 20);
-    const old = this.cam.dist;
-    const nd = THREE.MathUtils.clamp(old * Math.exp(dy * 0.0013), dMin, dMax);
+    const nd = THREE.MathUtils.clamp(goal * Math.exp(dy * 0.0013), dMin, dMax);
     // zoom toward the cursor
     const hit = this.pick();
     if (hit && dy < 0) {
-      const f = 1 - nd / old;
-      this.cam.target.x += (hit.x - this.cam.target.x) * f;
-      this.cam.target.z += (hit.z - this.cam.target.z) * f;
+      const f = 1 - nd / goal;
+      const gx = this.cam.target.x + z.x, gz = this.cam.target.z + z.z;
+      z.x += (hit.x - gx) * f;
+      z.z += (hit.z - gz) * f;
     }
-    this.cam.dist = nd;
+    z.ld = Math.log(nd / this.cam.dist);
+  }
+
+  /** Ease the camera a step toward the wheel zoom's goal. */
+  easeZoom(dt) {
+    const z = this.zoomLeft;
+    if (!z) return;
+    if (this.mode === 'fly' || this.mode === 'transit' || this.fpvOn) { this.zoomLeft = null; return; }
+    const f = damp(dt, 12);
+    this.cam.dist *= Math.exp(z.ld * f);
+    this.cam.target.x += z.x * f;
+    this.cam.target.z += z.z * f;
+    z.ld *= 1 - f; z.x *= 1 - f; z.z *= 1 - f;
     this.clampTarget();
+    if (Math.abs(z.ld) < 1e-4 && Math.abs(z.x) + Math.abs(z.z) < 1e-5) this.zoomLeft = null;
   }
 
   onDrag(dx, dy, buttons, shift) {
@@ -569,6 +587,7 @@ export class TerrainView {
       this.refreshRouteHeights();
     }
 
+    this.easeZoom(dt);
     // camera follows terrain height at target
     if (this.mode !== 'fly' && this.mode !== 'transit') {
       const ty = this.yAt(this.cam.target.x, this.cam.target.z);

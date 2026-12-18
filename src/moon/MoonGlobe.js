@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { starVert, starFrag } from '../orbit/shaders.js';
 import { llToVec, vecToLL, lerpAngle, damp, ease, Tweens, DEG, fmtLat, fmtLon, fmtNum } from '../lib/geo.js';
-import { url } from '../core/assets.js';
+import { url, loadTexture } from '../core/assets.js';
 import { polarStereoForward, polarStereoInverse } from './polar.js';
 
 export const R_MOON_KM = 1737.4;
@@ -158,10 +158,10 @@ export class MoonGlobe {
   async build(sites) {
     const meta = await fetch(url('moon/globe/globe.json')).then((r) => { if (!r.ok) throw Error('globe.json missing: run scripts/build_moon_globe.py'); return r.json(); });
     this.meta = meta;
-    const loader = new THREE.TextureLoader();
     const maxAniso = this.app.renderer.capabilities.getMaxAnisotropy();
     const lite = this.app.tier.lite;
-    const load = (f, srgb) => loader.loadAsync(url(`moon/globe/${f}`)).then((t) => {
+    // decoded off the main thread: an 8k map decoded on first draw froze the fly-in
+    const load = (f, srgb) => loadTexture(url(`moon/globe/${f}`)).then((t) => {
       t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       t.wrapS = THREE.RepeatWrapping;
       t.wrapT = THREE.ClampToEdgeWrapping;

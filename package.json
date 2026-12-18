@@ -12,7 +12,7 @@
     "data": "python3 scripts/build_data.py",
     "android:sync": "npm run build && npx cap sync android",
     "android:open": "npx cap open android",
-    "test": "node --test scripts/test-radiation.mjs scripts/test-environments.mjs scripts/test-moon.mjs scripts/test-solar.mjs scripts/test-mission-snapshot.mjs scripts/test-workspace.mjs scripts/test-meda.mjs scripts/test-spaceweather.mjs scripts/test-readiness.mjs scripts/test-journal.mjs scripts/test-story.mjs",
+    "test": "node --test scripts/test-radiation.mjs scripts/test-environments.mjs scripts/test-moon.mjs scripts/test-solar.mjs scripts/test-mission-snapshot.mjs scripts/test-workspace.mjs scripts/test-meda.mjs scripts/test-spaceweather.mjs scripts/test-readiness.mjs scripts/test-journal.mjs scripts/test-story.mjs scripts/test-ssojet-server.mjs",
     "data:moon": "python scripts/build_lunar_data.py",
     "data:moon:sites": "python scripts/build_moon_sites.py --dir \"Moon dataset\"",
     "data:moon:globe": "python scripts/build_moon_globe.py --dir \"Moon global\"",
@@ -23,7 +23,9 @@
     "firebase:deploy-rules": "firebase deploy --only firestore:rules,firestore:indexes",
     "firebase:seed": "node firebase/seed-demo.mjs",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-aeroatlas",
-    "dev:emulator": "vite --mode emulator"
+    "dev:emulator": "vite --mode emulator",
+    "dev:ssojet": "vite --mode ssojet",
+    "functions:dev": "wrangler pages dev dist --port 8788 --kv AA_MISSIONS"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -35,8 +37,11 @@
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/orbitron": "^5.3.0",
     "@fontsource/rajdhani": "^5.3.0",
+    "@ssojet/hono": "^0.4.0",
+    "@ssojet/server-js": "^0.4.0",
     "@supabase/supabase-js": "^2.120.1",
     "firebase": "^13.5.1",
+    "hono": "^4.13.27",
     "three": "^0.186.1"
   },
   "devDependencies": {

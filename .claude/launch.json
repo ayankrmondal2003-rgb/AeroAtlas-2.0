@@ -26,6 +26,28 @@
         "--strictPort"
       ],
       "port": 5174
+    },
+    {
+      "name": "aeroatlas-ssojet-server",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "functions:dev"
+      ],
+      "port": 8788
+    },
+    {
+      "name": "aeroatlas-ssojet",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:ssojet",
+        "--",
+        "--port",
+        "5175",
+        "--strictPort"
+      ],
+      "port": 5175
     }
   ]
 }

@@ -15,6 +15,7 @@ import { openMineralScience } from './mineralScience.js';
 import { openWeatherIntelligence } from './weatherIntelligence.js';
 
 const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ICON = {
   lock: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>',
   target: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5"/><path d="M8 0v4M8 12v4M0 8h4M12 8h4"/></svg>',
@@ -33,6 +34,7 @@ export class Hud {
     $('btn-sources').onclick = () => this.showSources();
     $('btn-cine').onclick = () => { this.closeSheet(); if (app.story.running) app.story.stop(); app.director.toggle(); };
     $('btn-story').onclick = () => { this.closeSheet(); app.story.toggle(); };
+    $('btn-account').onclick = () => { this.closeSheet(); app.missionOps?.open('workspace'); };
     $('btn-sound').onclick = () => this.soundButton(app.sound.toggle());
     this.recorder = new Recorder(this);
     $('btn-rec').onclick = () => this.recorder.toggle();
@@ -62,6 +64,22 @@ export class Hud {
   }
 
   // ------------------------------------------------------------------ generic
+  /** Top-bar account chip (SSOJet builds only): SIGN IN, or who is signed in, where, and as what. */
+  updateAccount(ops) {
+    const b = $('btn-account');
+    if (!b) return;
+    const c = ops.cloud;
+    b.hidden = !ops.ssojet && c.backend?.name !== 'ssojet';
+    if (b.hidden) return;
+    const m = ops.membership;
+    const who = c.user ? (c.user.name || c.user.email || 'Signed in') : null;
+    b.classList.toggle('signed-in', !!who);
+    b.innerHTML = who
+      ? `<span class="acct-name">${esc(who.split(' ')[0])}</span>${m ? `<small>${esc(m.name)} · ${esc(m.role.toUpperCase())}</small>` : ''}`
+      : 'SIGN IN';
+    b.title = who ? `Signed in with SSOJet as ${c.user.email}. Open your workspace.` : 'Sign in with SSOJet: save missions to your school, unlock your plan';
+  }
+
   tickTelemetry() {
     const now = Date.now();
     const mt = marsTime(now);

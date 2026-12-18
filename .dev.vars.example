@@ -1,0 +1,21 @@
+# Copy to .dev.vars (git-ignored) for `npm run functions:dev`. In production set the same names in
+# Cloudflare: Pages > aero-atlas > Settings > Variables and Secrets (mark the secrets "Encrypt").
+# Never put any of these in a VITE_ variable: the browser must not see them.
+
+# SSOJet application (Applications in the SSOJet dashboard)
+SSOJET_DOMAIN=your-project.auth.ssojet.com
+SSOJET_CLIENT_ID=
+SSOJET_CLIENT_SECRET=
+# 32+ random characters, e.g. node -e "console.log(crypto.randomBytes(32).toString('base64'))"
+SSOJET_SESSION_ENCRYPTION_KEY=
+# The URL people open. Local: the Vite dev server. Production: https://aero-atlas.pages.dev
+APP_BASE_URL=http://localhost:5173
+
+# Optional, recommended: an SSOJet machine-to-machine application for the Management API.
+# With it, roles come live from SSOJet and owners/instructors get the member list and invites.
+# Without it, roles are read from the sign-in token and member management is off.
+SSOJET_MGMT_CLIENT_ID=
+SSOJET_MGMT_CLIENT_SECRET=
+
+# Plan for schools whose SSOJet tenant has no "plan" in its metadata: explorer | pro | institutional
+AA_TENANT_PLAN=institutional
