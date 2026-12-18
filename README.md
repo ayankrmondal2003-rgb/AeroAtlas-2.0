@@ -256,7 +256,13 @@ Exploring needs no account: school sign-in (SSOJet) and cloud mission storage ar
 
 ## Screenshot walkthrough
 
-These 12 screenshots show the Mars part of the Aero Atlas interface on 15 November 2026. Readings and verdicts reflect the selected route, time and settings in each capture.
+These screenshots are captures of the running application. The Mars set was taken on 15 November 2026; the solar system, Moon, Story Mode, Mission Ops and phone views on 18 December 2026. Readings and verdicts reflect the selected route, time and settings in each capture.
+
+### Solar system
+
+![Solar system](docs/screenshots/team-4-loops/13-solar-system.jpg)
+
+The app opens on the Sun and its eight planets at their positions for the date shown. Mars and the Moon are marked explorable; the time panel pauses or speeds up the orbits.
 
 ### Mars globe
 
@@ -329,6 +335,63 @@ Ground-level exploration retains route guidance alongside oxygen, metabolic powe
 ![EVA playback](docs/screenshots/team-4-loops/12-eva-playback.png)
 
 EV1 advances along the planned route. The planner and wrist panel show progress, next-stop distance and simulated oxygen.
+
+### Moon globe
+
+![Moon globe](docs/screenshots/team-4-loops/14-moon-globe.jpg)
+
+The Moon globe uses NASA's LRO colour and elevation maps. The side panel lists the four south-pole regions mapped at 5 m that can be landed on.
+
+### Lunar south pole
+
+![Lunar south pole](docs/screenshots/team-4-loops/15-moon-south-pole.jpg)
+
+Flying to the south pole shows the outlined LOLA regions: Connecting Ridge, Shackleton Rim, Nobile Rim 1 and de Gerlache Rim. Tap one to land.
+
+### Moonwalk planner
+
+![Moonwalk planner](docs/screenshots/team-4-loops/16-moonwalk-planner.jpg)
+
+At Nobile Rim 1 the planner suggests an EVA picked from NASA data and draws the gentlest-slope route over the LROC photo mosaic. The right panel sets the layers and the Sun; the "survey light" is labelled as not the real polar Sun.
+
+### Moonwalk surface view
+
+![Moonwalk surface view](docs/screenshots/team-4-loops/17-moonwalk-surface.jpg)
+
+The first-person moonwalk stands on the LOLA terrain at eye height, under a black sky, with the route stops ahead. The panels show position, elevation, slope and the educational suit O₂ reading.
+
+### Story Mode
+
+![Story Mode](docs/screenshots/team-4-loops/18-story-mode.jpg)
+
+Nova narrates chapter 1 over the live solar system, with captions, a language picker, pause and the four chapter dots.
+
+### Story Mode in Bengali
+
+![Story Mode in Bengali](docs/screenshots/team-4-loops/19-story-mode-bengali.jpg)
+
+The same tour in Bengali: captions and the panel switch language, and the pre-recorded Bengali narration plays.
+
+### Final quiz
+
+![Final quiz](docs/screenshots/team-4-loops/20-story-quiz.jpg)
+
+The quiz checks each answer straight away and Nova explains it, here in Bengali.
+
+### Mission Ops route comparison
+
+![Mission Ops route comparison](docs/screenshots/team-4-loops/21-mission-ops-compare.jpg)
+
+Mission Ops compares the least-energy, shortest and gentlest routes with the same stops and assumptions: distance, duration, oxygen, reserve, slope, radiation and readiness.
+
+### On a phone
+
+<p>
+  <img src="docs/screenshots/team-4-loops/22-phone-marswalk-planner.jpg" alt="Marswalk planner on a phone" width="300">
+  <img src="docs/screenshots/team-4-loops/23-phone-moon-south-pole.jpg" alt="Lunar south pole on a phone" width="300">
+</p>
+
+On phones the planner opens as a bottom sheet from a one-row button bar (left), and map labels stay on screen (right). The Android app shows the same layout.
 
 ## Run locally
 
