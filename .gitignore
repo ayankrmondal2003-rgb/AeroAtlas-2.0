@@ -24,8 +24,6 @@ Solar textures/
 dist/
 # python bytecode from the data scripts
 __pycache__/
-# local Claude Code settings
-.claude/settings.local.json
 
 # SSOJet / Cloudflare local secrets and state (never commit)
 .dev.vars

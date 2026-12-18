@@ -175,11 +175,11 @@ Scientific observations provide context, editable assumptions produce modeled pl
 | Fetch, AbortController and browser storage | Data retrieval, cancellation and caching. |
 | Netlify Functions | Optional NASA request proxy. |
 | Capacitor 8 / Android | Native Android project integration using the compiled web app. |
-| Render | Hosted frontend at the live-demo link above. |
+| Cloudflare Pages | Hosts the live site; every push to `main` is tested, built and published. |
 | Node test runner / Playwright | Unit and browser regression scripts. |
 | Fontsource | Rajdhani, Orbitron and JetBrains Mono fonts. |
 
-The runtime does not require an LLM service, user-account backend or cloud database.
+Exploring needs no account: school sign-in (SSOJet) and cloud mission storage are optional.
 
 ## Scientific interpretation and limitations
 
@@ -290,7 +290,7 @@ Serve the application over HTTP locally or HTTPS when hosted rather than opening
 
 **Live application: [https://aero-atlas.pages.dev](https://aero-atlas.pages.dev)**
 
-The frontend build is published from `dist/`. The repository's Render configuration describes static hosting. Netlify functions are optional and are not executed by a Render static service. On a Netlify deployment, a server-side `NASA_API_KEY` can support the DONKI proxy; never include a private key in browser code. Advisory availability remains independent of terrain exploration.
+The frontend build is published from `dist/` to Cloudflare Pages by `.github/workflows/deploy-cloudflare.yml`. The Netlify function is optional: on a Netlify deployment, a server-side `NASA_API_KEY` can support the DONKI proxy; never include a private key in browser code. Advisory availability remains independent of terrain exploration.
 
 ## Android development
 
@@ -356,7 +356,6 @@ AeroAtlas/
 ├── scripts/                    Data builders and tests
 ├── netlify/functions/          Optional DONKI service
 ├── docs/screenshots/team-4-loops/  Current screenshots
-├── docs/README-legacy.md        Archived previous documentation
 └── dist/                       Compiled frontend
 ```
 
@@ -364,11 +363,9 @@ AeroAtlas/
 
 Potential extensions include more validated exploration regions, broader MEDA archive coverage, clearer uncertainty communication, more complete recording recovery tests and optional portable mission-data exports. These are directions for development, not completed features. Each new science layer should include coverage and provenance before it is presented as evidence.
 
-## AI use disclosure
+## Development tools
 
-Claude Code assisted with the original implementation and data-processing code under human direction. OpenAI Codex assisted with subsequent development, debugging, testing and documentation. The team defines the objectives, reviews features, tests the experience and reports issues.
-
-Scientific inputs are mission datasets and published research, not AI-generated observations. The screenshots are user-supplied captures of the application. AI assistance during development does not imply an AI inference service at runtime.
+Built by Team 4 Loops with Vite, Three.js and Node.js; the terrain and image data are prepared with Python (rasterio, NumPy, Pillow, SciPy). Scientific inputs are mission datasets and published research. The screenshots are captures of the running application.
 
 ## Credits and license
 
@@ -376,4 +373,4 @@ Scientific inputs are mission datasets and published research, not AI-generated 
 
 Data and scientific context are credited to NASA mission teams, NASA/JPL-Caltech, USGS Astrogeology, ESA/DLR/FU Berlin and instrument/research teams. Their names identify sources rather than endorsement. Mission imagery, geological products, fonts and dependencies retain their applicable terms and attribution requirements.
 
-The project code is distributed under [Apache-2.0](LICENSE). The [previous README](docs/README-legacy.md) is retained for historical provenance and detailed original references; its older branding and dated claims are archival, not the main project introduction.
+The project code is distributed under [Apache-2.0](LICENSE).

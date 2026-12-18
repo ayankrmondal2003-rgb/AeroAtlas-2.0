@@ -77,11 +77,4 @@ node scripts/test-mineral-science.cjs
 - `test-journal-report.cjs`: passed >180 m of actual EV1 movement, PNG export, editing historical notes, induced failed save and explicit retry, zero movement, missing telemetry, multipage notes, missing imagery, tablet and short landscape geometry. Screenshots were generated and visually inspected.
 - Physical devices, Safari and Firefox were not tested; mobile checks use Chromium device emulation.
 
-## Review artifacts
-
-- `artifacts/journal/mission-report.png`: actual EV1 test-run report, with registered terrain and red recorded route.
-- `artifacts/journal/sample-mission.json`: the underlying recorded test mission (not seeded route geometry).
-- `artifacts/journal/journal-desktop.png`, `journal-mobile.png`, `journal-tablet.png`, `journal-landscape.png`: captured Journal HUD views.
-- `artifacts/journal/mission-desktop.png`, `mission-mobile.png`: shorter free-walk test reports.
-
 Future improvements: optional JSON import/export and archival management, explicit cross-tab session locking, and physical-device/Safari validation. No remote synchronization is implemented.
