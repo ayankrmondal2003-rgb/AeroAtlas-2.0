@@ -1,13 +1,6 @@
 {
  "version": 1,
  "lines": {
-  "bn-2858rgpw5qd": {
-   "lang": "bn",
-   "file": "bn/bn-2858rgpw5qd.mp3",
-   "voice": "bn-IN-TanishaaNeural",
-   "provider": "azure",
-   "chars": 238
-  },
   "bn-1ucj6j6cagd": {
    "lang": "bn",
    "file": "bn/bn-1ucj6j6cagd.mp3",
@@ -56,13 +49,6 @@
    "voice": "bn-IN-TanishaaNeural",
    "provider": "azure",
    "chars": 189
-  },
-  "bn-20b35mxlrk6": {
-   "lang": "bn",
-   "file": "bn/bn-20b35mxlrk6.mp3",
-   "voice": "bn-IN-TanishaaNeural",
-   "provider": "azure",
-   "chars": 144
   },
   "bn-15dti8dlqlg": {
    "lang": "bn",
@@ -1260,6 +1246,20 @@
    "voice": "bn-IN-TanishaaNeural",
    "provider": "azure",
    "chars": 83
+  },
+  "bn-1c7rqr809nk": {
+   "lang": "bn",
+   "file": "bn/bn-1c7rqr809nk.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 239
+  },
+  "bn-27fqt7ckvf2": {
+   "lang": "bn",
+   "file": "bn/bn-27fqt7ckvf2.mp3",
+   "voice": "bn-IN-TanishaaNeural",
+   "provider": "azure",
+   "chars": 145
   }
  },
  "voices": {
@@ -1276,5 +1276,5 @@
    "voice": "en-IN-NeerjaNeural"
   }
  },
- "generated": "2026-12-18T05:54:58.697Z"
+ "generated": "2026-12-18T12:34:45.304Z"
 }

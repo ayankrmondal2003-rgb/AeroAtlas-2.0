@@ -689,7 +689,7 @@ export class Hud {
       <p>Aero Atlas is a planet exploration platform: it combines NASA and ESA imagery, elevation models and archived observations of Mars and the Moon, and NASA views of the other planets, with simulated EVA planning. The sources below credit the missions, instruments and research behind each layer. Route plans, suit telemetry and mission journals are simulation outputs, not real astronaut measurements.</p>
       <p>Terrain datasets are processed from the public USGS Astrogeology archive. Jezero Weather uses archived Perseverance MEDA observations from NASA PDS; space-weather advisories use NASA DONKI model forecasts.</p>
       <h3>ORBIT VIEW</h3>
-      <table><tr><th>LAYER</th><th>MISSION / INSTRUMENT</th><th>PRODUCT</th></tr>
+      <table class="src"><tr><th>LAYER</th><th>MISSION / INSTRUMENT</th><th>PRODUCT</th></tr>
         <tr><td>Visible colour</td><td>Viking Orbiter 1 & 2</td><td>MDIM 2.1 global mosaic, recoloured by NASA Ames (232 m)</td></tr>
         <tr><td>Topography / relief</td><td>Mars Global Surveyor · MOLA</td><td>MOLA 128/64 ppd merged DEM (463 m)</td></tr>
         <tr><td>Relief around Jezero and Isidis (zoomed in)</td><td>ESA Mars Express · HRSC, with MGS MOLA</td><td>HRSC and MOLA blended DEM v2, 200 m (USGS; HRSC data ESA/DLR/FU Berlin)</td></tr>
@@ -697,44 +697,44 @@ export class Hud {
         <tr><td>Human Exploration Zones (Display, Z)</td><td>NASA First Landing Site / Exploration Zone Workshop for Human Missions to Mars (Oct 2015)</td><td>38 proposed zones, 100 km radius; centres compiled by USGS from JMARS (asc-pds-services, pigpen/mars/Human_EZs)</td></tr>
         <tr><td>Geologic map, unit readout</td><td>USGS-NASA Planetary Geologic Mapping Program (mapped on MGS MOLA and Mars Odyssey THEMIS)</td><td>Geologic Map of Mars, USGS SIM 3292 (Tanaka et al. 2014), 1:20,000,000: official colours and coded unit raster</td></tr></table>
       <h3>JEZERO CRATER</h3>
-      <table><tr><th>LAYER</th><th>MISSION / INSTRUMENT</th><th>PRODUCT</th></tr>
+      <table class="src"><tr><th>LAYER</th><th>MISSION / INSTRUMENT</th><th>PRODUCT</th></tr>
         <tr><td>Visible</td><td>MRO · CTX</td><td>Mars 2020 Science Investigation CTX orthomosaic, 5 m (JPL; Mangold et al. 2021)</td></tr>
         <tr><td>Elevation, slope, contours</td><td>MRO · CTX stereo</td><td>Mars 2020 Science Investigation CTX DEM, 20 m</td></tr>
         <tr><td>Thermal</td><td>Mars Odyssey · THEMIS</td><td>Night-IR controlled mosaic, 100 m</td></tr></table>
       <h3>MARSWALK ZONE</h3>
-      <table><tr><th>LAYER</th><th>MISSION / INSTRUMENT</th><th>PRODUCT</th></tr>
+      <table class="src"><tr><th>LAYER</th><th>MISSION / INSTRUMENT</th><th>PRODUCT</th></tr>
         <tr><td>Visible</td><td>MRO · HiRISE</td><td>Mars 2020 Terrain-Relative-Navigation orthomosaic, 25 cm (USGS)</td></tr>
         <tr><td>Elevation, slope, route</td><td>MRO · HiRISE stereo</td><td>Mars 2020 TRN DTM, 1 m (USGS)</td></tr>
         <tr><td>Thermal</td><td>Mars Odyssey · THEMIS</td><td>Night-IR controlled mosaic, 100 m</td></tr>
         ${this.app.fpv ? '<tr><td>Helmet-view skyline</td><td>MRO · CTX stereo</td><td>Computed from the 20 m crater DEM: highest angle per bearing, with Mars curvature</td></tr>' : ''}</table>
       <h3>SOLAR SYSTEM</h3>
-      <table><tr><th>LAYER</th><th>SOURCE</th><th>NOTES</th></tr>
+      <table class="src"><tr><th>LAYER</th><th>SOURCE</th><th>NOTES</th></tr>
         <tr><td>Sun, Mercury, Venus, Earth, Jupiter, Saturn and its rings, Uranus, Neptune</td><td>Solar System Scope textures (solarsystemscope.com), CC BY 4.0</td><td>Based on NASA imagery and elevation data; unmapped areas filled in artistically, colours enhanced. View only</td></tr>
         <tr><td>Loading animation: the solar system</td><td>The same Solar System Scope textures (CC BY 4.0), Viking MDIM 2.1 for Mars (colour warmed for the intro) and the CGI Moon Kit colour map</td><td>Rendered by Aero Atlas. Mars and the Moon are marked explorable; the other planets are dimmed: not explorable yet. Distances and speeds not to scale; planet sizes compressed, the Moon shown at its true size beside Earth</td></tr>
         <tr><td>Planet positions</td><td>JPL Solar System Dynamics: approximate Keplerian elements (E. M. Standish)</td><td>Valid 1800–2050, projected onto the ecliptic. Sizes and distances not to scale; spin sped up</td></tr></table>
       <h3>THE MOON</h3>
-      <table><tr><th>LAYER</th><th>MISSION / INSTRUMENT</th><th>PRODUCT</th></tr>
+      <table class="src"><tr><th>LAYER</th><th>MISSION / INSTRUMENT</th><th>PRODUCT</th></tr>
         <tr><td>Globe colour</td><td>LRO · LROC Wide Angle Camera</td><td>CGI Moon Kit colour map, 16k source shown at up to 8k (NASA's Scientific Visualization Studio; ASU LROC WAC Hapke-normalised mosaic). Optimised for appearance, not science</td></tr>
         <tr><td>Globe relief, topography, elevation readout</td><td>LRO · LOLA</td><td>CGI Moon Kit ldem_64, 64 px/deg ≈ 0.5 km (NASA's Scientific Visualization Studio)</td></tr>
         <tr><td>Explorable south-pole regions: terrain, slope, surface walk, route planner</td><td>LRO · LOLA</td><td>5 m/px site DEMs Site01, 04, 06, 11 (NASA GSFC PGDA product 78; Barker et al.)</td></tr>
         <tr><td>Photographs at the sites</td><td>LRO · LROC Narrow Angle Camera</td><td>Controlled 1 m/px south pole average mosaic NAC_POLE_SOUTH_CM_AVG, shown at about 2 m/px (NASA PDS; NASA/GSFC/Arizona State University; Archinal et al. 2023). Average of many frames, contrast stretched for display</td></tr>
         <tr><td>Shaded relief at the sites (key 4)</td><td>Computed</td><td>Lit from the LOLA DEM with ambient occlusion; not imagery. Sun limited to the real polar range unless "survey light" is on</td></tr></table>
       <h3>STOP PHOTOS</h3>
-      <table><tr><th>STOP</th><th>CAMERA</th><th>IMAGE</th></tr>
+      <table class="src"><tr><th>STOP</th><th>CAMERA</th><th>IMAGE</th></tr>
         <tr><td>Octavia E. Butler Landing</td><td>Perseverance Navcam</td><td>Sol 16 raw image, NASA/JPL-Caltech</td></tr>
         <tr><td>Three Forks depot</td><td>Perseverance Mastcam-Z</td><td>Sol 690 raw image, NASA/JPL-Caltech/ASU</td></tr>
         <tr><td>Séítah</td><td>Perseverance Navcam</td><td>Sol 249 raw image, NASA/JPL-Caltech</td></tr>
         <tr><td>Delta front</td><td>Perseverance Navcam</td><td>Sol 502 raw image, NASA/JPL-Caltech</td></tr></table>
       <h3>PERSEVERANCE TRAVERSE</h3>
-      <table><tr><th>LAYER</th><th>SOURCE</th><th>PRODUCT</th></tr>
+      <table class="src"><tr><th>LAYER</th><th>SOURCE</th><th>PRODUCT</th></tr>
         <tr><td>Drive path, sol labels</td><td>NASA/JPL-Caltech · MMGIS "Where is Perseverance?"</td><td>End-of-drive localisations (M20_waypoints), sol 0–${this.app.assets?.traverse?.lastSol ?? '?'}, from mars.nasa.gov</td></tr></table>
       <h3>ARCHIVED JEZERO WEATHER</h3>
       <p>Perseverance MEDA sols 70–71: calibrated ATS and derived pressure, humidity and wind. Archived observations, not live weather. Sensor-specific coverage, product versions and processing details are available in Jezero Weather. <a href="https://doi.org/10.17189/1522849" target="_blank" rel="noopener noreferrer">Rodriguez-Manfredi et al. (2021), NASA PDS</a>.</p>
       <h3>LIVE SPACE WEATHER</h3>
-      <table><tr><th>CHECK</th><th>SOURCE</th><th>PRODUCT</th></tr>
+      <table class="src"><tr><th>CHECK</th><th>SOURCE</th><th>PRODUCT</th></tr>
         <tr><td>CMEs forecast to reach Mars (Watney check, mission clock)</td><td>NASA DONKI, Community Coordinated Modeling Center, NASA Goddard (api.nasa.gov)</td><td>WSA-ENLIL solar-wind simulations, last 30 days: latest forecast per CME with a Mars arrival. ${this.app.spaceWeather?.ok ? `Fetched ${new Date(this.app.spaceWeather.summary.checked).toUTCString().slice(5, 22)} UTC.` : 'Not fetched this session (offline?).'} Advisory: it does not change the verdict</td></tr></table>
       <h3>MODELS & REFERENCES</h3>
-      <table>
+      <table class="src">
         <tr><td>Mars time</td><td>Mars24 algorithm, Allison & McEwen (2000), NASA GISS. Sol count from Perseverance landing, 18 Feb 2021.</td></tr>
         <tr><td>Signal delay</td><td>JPL approximate planetary positions (Standish), Keplerian elements 1800–2050.</td></tr>
         <tr><td>EVA metabolic cost</td><td>Pandolf, Givoni & Goldman (1977) load-carriage equation, scaled to Mars gravity with a pressure-suit penalty.</td></tr>

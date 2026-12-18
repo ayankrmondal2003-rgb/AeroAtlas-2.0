@@ -79,9 +79,12 @@ export class Labels {
       const H = it.lbH || (it.lbH = lb.offsetHeight || 30);
       const spot = (side, dy) => (side === 'l' ? [x - 14 - it.lbW, y - 12 + dy, x + 6, y - 12 + dy + H] : [x - 6, y - 12 + dy, x + 14 + it.lbW, y - 12 + dy + H]);
       const tries = [['r', 0], ['l', 0]].concat(active ? [['r', 25], ['l', 25], ['r', -28], ['l', -28]] : []);
-      const pick = tries.find(([sd, dy]) => { const b = spot(sd, dy); return !hits(b) && !onDot(b); });
-      const hit = !pick && !active && hits(spot('r', 0));
-      const [sd, dy] = pick || ['r', 0];
+      // a label that would run past the screen edge (narrow phone screens) counts as blocked on that side
+      const off = (b) => b[0] < 4 || b[2] > w - 4;
+      const pick = tries.find(([sd, dy]) => { const b = spot(sd, dy); return !off(b) && !hits(b) && !onDot(b); });
+      const side = off(spot('r', 0)) && !off(spot('l', 0)) ? 'l' : 'r';
+      const hit = !pick && !active && hits(spot(side, 0));
+      const [sd, dy] = pick || [side, 0];
       it.el.classList.toggle('lb-left', sd === 'l');
       it.el.classList.toggle('lb-down', dy > 0);
       it.el.classList.toggle('lb-up', dy < 0);

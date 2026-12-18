@@ -515,12 +515,14 @@ body.compact.landscape .panel { left: auto; right: 10px; margin: 0; width: min(3
 body.compact .bottombar { height: auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 8px;
   background: linear-gradient(0deg, rgba(5,4,3,.94), rgba(5,4,3,.6) 70%, rgba(5,4,3,0)); }
 body.compact .readout, body.compact .hints { display: none; }
-body.compact .bottom-actions { flex: 1; display: grid; grid-template-columns: 38px repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 480px; margin: 0 auto; }
+/* one row on phones: ♪ and ▶ are icon buttons at the two ends, the four tabs share the middle */
+body.compact .bottom-actions { flex: 1; display: grid; grid-template-columns: 38px repeat(4, minmax(0, 1fr)) 38px; gap: 6px; max-width: 480px; margin: 0 auto; }
 body.compact #btn-sound { order: -1; }
 body.compact #btn-sound .t, body.compact #btn-sources .full { display: none; }
-body.compact #btn-cine .full { display: none; }
+body.compact #btn-cine .full, body.compact #btn-story .full { display: none; }
+body.compact #btn-cine { order: 10; }
 .sheet-btn[hidden] { display: none !important; }
-body.compact.no-info-tab .bottom-actions { grid-template-columns: 38px repeat(3, minmax(0, 1fr)); }
+body.compact.no-info-tab .bottom-actions { grid-template-columns: 38px repeat(3, minmax(0, 1fr)) 38px; }
 body.compact .bottom-actions .btn { padding: 10px 3px; font-size: 10.5px; letter-spacing: .04em; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.compact .sheet-btn { display: block; }
 
@@ -538,7 +540,17 @@ body.compact .mk .lb small { display: none; }
 /* except the solar system's two explorable worlds: their "explorable · tap to …" line is the call to action */
 body.compact.world-solar .mk.active .lb small { display: block; font-size: 9.5px; letter-spacing: .08em; }
 body.compact .modal-card { padding: 20px 16px; max-height: 88vh; max-height: 88dvh; }
-body.compact .modal table { display: block; overflow-x: auto; }
+body.compact .modal table { display: block; overflow-x: auto; font-size: 12.5px; }
+body.compact .modal td, body.compact .modal th { padding: 6px 5px; }
+body.compact .modal th { letter-spacing: .08em; }
+body.compact .modal td:first-child { white-space: normal; }
+/* credits tables: one card per row on phones (layer name, then its source and product) */
+body.compact .modal table.src { display: block; overflow: visible; }
+body.compact .modal table.src tbody, body.compact .modal table.src tr, body.compact .modal table.src td { display: block; }
+body.compact .modal table.src tr:first-child:has(th) { display: none; }
+body.compact .modal table.src tr { padding: 8px 0; border-bottom: 1px solid var(--hud-faint); }
+body.compact .modal table.src td { border: 0; padding: 1px 0; }
+body.compact .modal table.src td:not(:first-child) { color: var(--text-2); font-size: 12px; }
 body.compact .loader-logo { font-size: 30px; letter-spacing: .22em; }
 body.compact .loader-sub { font-size: 10.5px; letter-spacing: .2em; }
 body.compact .scanlines { display: none; }
@@ -640,7 +652,8 @@ body.touch.fpv .h-suit, body.touch.fpv .h-nav { bottom: calc(172px + env(safe-ar
 .h-rotate small { display: block; margin-top: 6px; font-size: 13px; font-weight: 500; letter-spacing: .02em; color: var(--text-2); }
 .h-rotate .btn-row { justify-content: center; }
 @keyframes tilt { 0%, 20% { transform: rotate(0); } 50%, 75% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
-@media (orientation: portrait) and (max-width: 600px) { body.touch.fpv:not(.fpv-portrait-ok) .h-rotate { display: flex; } }
+@media (orientation: portrait) and (max-width: 600px) { body.touch.fpv:not(.fpv-portrait-ok) .h-rotate { display: flex; }
+  body.touch.fpv:not(.fpv-portrait-ok) .eva-journal { display: none; } }
 
 /* phone held upright (after STAY IN PORTRAIT) */
 body.touch.fpv.compact .joy { width: 106px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
@@ -768,6 +781,9 @@ body.compact .panel { background-color: var(--panel-solid); }
 #journal-content, .mj-content { max-height: min(60dvh, 570px); overflow-y: auto; overscroll-behavior: contain; padding: 10px; background: rgba(21,22,25,.94); border: 1px solid var(--line); border-radius: 0 0 var(--radius-panel) var(--radius-panel); box-shadow: var(--shadow-panel); scrollbar-width: thin; }
 @supports (backdrop-filter: blur(4px)) { #journal-content, .mj-content { background: rgba(21,22,25,.86); backdrop-filter: blur(4px); } }
 .eva-journal [hidden] { display: none !important; }
+/* phones: step aside while a bottom sheet or the story panel is open */
+body.compact .eva-journal #journal-content { max-height: min(52dvh, 460px); }
+body.compact.sheet-open .eva-journal:not(.journal-helmet), body.compact.story .eva-journal { display: none; }
 .journal-tabs, .journal-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
 .journal-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); } /* RECORD NOTES / HISTORY WORKSPACE */
 .eva-journal .btn { min-height: 34px; padding: 6px 3px; font-size: 10px; letter-spacing: .06em; white-space: normal; overflow-wrap: anywhere; }
